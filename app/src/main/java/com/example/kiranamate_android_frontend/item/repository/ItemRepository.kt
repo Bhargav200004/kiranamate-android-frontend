@@ -1,0 +1,23 @@
+package com.example.kiranamate_android_frontend.item.repository
+
+import com.example.kiranamate_android_frontend.item.model.Item
+
+interface ItemRepository {
+    suspend fun getItems(): Result<List<Item>>
+    suspend fun createItem(
+        name: String,
+        description: String?,
+        price: Double,
+        quantity: Int
+    ): Result<Item>
+    suspend fun getItem(itemId: String): Result<Item>
+    suspend fun updateItem(
+        itemId: String,
+        name: String?,
+        description: String?,
+        price: Double?,
+        quantity: Int?
+    ): Result<Pair<Item, Item>>   // Pair(previousItem, updatedItem)
+    suspend fun updateIsBuy(itemId: String, isBuy: Boolean): Result<Boolean>
+    suspend fun deleteItem(itemId: String): Result<Item>
+}

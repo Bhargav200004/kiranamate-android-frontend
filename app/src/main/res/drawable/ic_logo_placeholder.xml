@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Basket body -->
+    <path
+        android:fillColor="#2ECC71"
+        android:pathData="M14,38 L82,38 L74,76 Q72,82 66,82 L30,82 Q24,82 22,76 Z" />
+
+    <!-- Basket weave lines -->
+    <path
+        android:strokeColor="#0A0A0A"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M28,50 L68,50 M24,62 L72,62" />
+    <path
+        android:strokeColor="#0A0A0A"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M38,38 L36,82 M48,38 L48,82 M58,38 L60,82" />
+
+    <!-- Handle left -->
+    <path
+        android:strokeColor="#2ECC71"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,38 Q20,14 40,14" />
+
+    <!-- Handle right -->
+    <path
+        android:strokeColor="#2ECC71"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M66,38 Q76,14 56,14" />
+
+    <!-- Leaf accent on basket -->
+    <path
+        android:fillColor="#FF8C00"
+        android:pathData="M48,10 Q54,4 60,10 Q54,16 48,10 Z" />
+
+</vector>
