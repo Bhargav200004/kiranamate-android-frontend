@@ -12,10 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Startup navigation state
-// ─────────────────────────────────────────────────────────────────────────────
+import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SplashState {
     /** Token check in progress — keep the system splash screen alive. */
@@ -27,10 +24,6 @@ sealed class SplashState {
     /** No token, or token is expired/invalid — navigate to Auth screen. */
     object NavigateToAuth : SplashState()
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ViewModel
-// ─────────────────────────────────────────────────────────────────────────────
 
 private const val MINIMUM_SPLASH_DURATION_MS = 1_200L   // 1.2 s branded experience
 
@@ -60,7 +53,7 @@ class SplashViewModel @Inject constructor(
     private fun checkTokenWithMinimumDelay() {
         viewModelScope.launch {
             // Run both in parallel — navigation waits for the slower of the two
-            val minDelay = async { delay(MINIMUM_SPLASH_DURATION_MS) }
+            val minDelay = async { delay(MINIMUM_SPLASH_DURATION_MS.milliseconds) }
             val tokenResult = async { resolveTokenState() }
 
             minDelay.await()                    // guarantee minimum branded display
@@ -73,11 +66,7 @@ class SplashViewModel @Inject constructor(
      * This is the pure "what should we do?" logic — no side effects on state.
      */
     private suspend fun resolveTokenState(): SplashState {
-        val jwt = repository.jwtFlow.first()
-
-        if (jwt == null) {
-            return SplashState.NavigateToAuth
-        }
+        val jwt = repository.jwtFlow.first() ?: return SplashState.NavigateToAuth
 
         return repository.verifyToken(jwt).fold(
             onSuccess = { SplashState.NavigateToHome },

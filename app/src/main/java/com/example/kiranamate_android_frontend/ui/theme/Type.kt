@@ -6,9 +6,6 @@ import androidx.compose.ui.text.googlefonts.Font
 import androidx.compose.ui.text.font.FontFamily
 import com.example.kiranamate_android_frontend.R
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Google Fonts provider  (certs declared in res/values/font_certs.xml)
-// ─────────────────────────────────────────────────────────────────────────────
 
 val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
@@ -16,9 +13,6 @@ val provider = GoogleFont.Provider(
     certificates      = R.array.com_google_android_gms_fonts_certs
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Font families — Plus Jakarta Sans for both display & body
-// ─────────────────────────────────────────────────────────────────────────────
 
 val bodyFontFamily = FontFamily(
     Font(
@@ -33,10 +27,6 @@ val displayFontFamily = FontFamily(
         fontProvider  = provider
     )
 )
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Typography — every text style uses Plus Jakarta Sans
-// ─────────────────────────────────────────────────────────────────────────────
 
 private val baseline = Typography()
 

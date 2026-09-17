@@ -3,18 +3,6 @@ package com.example.kiranamate_android_frontend.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Imported from the M3-generated palette in com.example.compose (Color.kt)
-import com.example.compose.backgroundDark
-import com.example.compose.errorDark
-import com.example.compose.onSurfaceDark
-import com.example.compose.onSurfaceVariantDark
-import com.example.compose.outlineDark
-import com.example.compose.outlineVariantDark
-import com.example.compose.primaryContainerDark
-import com.example.compose.primaryDark
-import com.example.compose.secondaryDark
-import com.example.compose.surfaceContainerDark
-import com.example.compose.surfaceContainerLowDark
-import com.example.compose.surfaceContainerHighDark
 
 // ─────────────────────────────────────────────────────────────────────────────
 // KiranaMate semantic colour tokens

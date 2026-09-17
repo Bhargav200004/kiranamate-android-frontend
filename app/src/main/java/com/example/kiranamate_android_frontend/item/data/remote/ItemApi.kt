@@ -34,7 +34,6 @@ interface ItemApi {
         @Body request: UpdateItemRequest
     ): UpdateItemResponse
 
-    /** Toggle the "to buy" flag — separate endpoint from the main PUT. */
     @PATCH("v1/items/{item_id}/is-buy")
     suspend fun updateIsBuy(
         @Path("item_id") itemId: String,

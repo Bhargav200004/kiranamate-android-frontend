@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel
+import com.example.kiranamate_android_frontend.home.ui.HomeScreen
 import com.example.kiranamate_android_frontend.navigation.AppNavigation
 import com.example.kiranamate_android_frontend.ui.theme.Kiranamate_android_frontendTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,19 +22,20 @@ class MainActivity : ComponentActivity() {
     // guaranteeing /verify-token is called exactly ONCE per launch.
     private val splashViewModel: SplashViewModel by viewModels()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+    private var isComposeReady = false
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        splashScreen.setKeepOnScreenCondition {
-            splashViewModel.state.value is SplashState.Checking
-        }
-
-        enableEdgeToEdge()
         setContent {
             Kiranamate_android_frontendTheme {
                 AppNavigation(splashViewModel = splashViewModel)
+//                HomeScreen(
+//                    onNavigateToAuth = {}
+//                )
+
             }
         }
     }

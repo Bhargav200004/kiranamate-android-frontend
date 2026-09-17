@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -69,10 +68,12 @@ import com.example.kiranamate_android_frontend.auth.ui.components.AuthErrorCard
 import com.example.kiranamate_android_frontend.auth.viewmodel.AuthState
 import com.example.kiranamate_android_frontend.auth.viewmodel.AuthViewModel
 import com.example.kiranamate_android_frontend.ui.theme.DarkBackground
+import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
 import com.example.kiranamate_android_frontend.ui.theme.DividerColor
 import com.example.kiranamate_android_frontend.ui.theme.GoogleButtonBg
 import com.example.kiranamate_android_frontend.ui.theme.GoogleButtonText
 import com.example.kiranamate_android_frontend.ui.theme.KiraGreen
+import com.example.kiranamate_android_frontend.ui.theme.KiraGreenContainer
 import com.example.kiranamate_android_frontend.ui.theme.KiraOrange
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkMedium
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -187,14 +188,7 @@ fun AuthContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0D1F12),  // very dark green tint at top
-                        DarkBackground      // pure black at bottom
-                    )
-                )
-            ),
+            .background(DarkBackground),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -222,7 +216,7 @@ fun AuthContent(
                     modifier = Modifier
                         .size(108.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0D3D22)),
+                        .background(KiraGreenContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -415,7 +409,7 @@ private fun WelcomeDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1A1A1A),
+        containerColor = DarkSurfaceVar,
         titleContentColor = KiraGreen,
         textContentColor = OnDarkMedium,
         title = {

@@ -2,6 +2,7 @@ package com.example.kiranamate_android_frontend.item.repository
 
 import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
 import com.example.kiranamate_android_frontend.item.data.remote.dto.CreateItemRequest
+import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import com.example.kiranamate_android_frontend.item.data.remote.dto.UpdateItemRequest
 import com.example.kiranamate_android_frontend.item.model.Item
 import com.example.kiranamate_android_frontend.item.model.toDomain
@@ -24,7 +25,8 @@ class ItemRepositoryImpl @Inject constructor(
         name: String,
         description: String?,
         price: Double,
-        quantity: Int
+        quantity: Double,
+        itemQuantityType : QuantityTypeEnum
     ): Result<Item> = withContext(Dispatchers.IO) {
         runCatching {
             api.createItem(
@@ -32,7 +34,8 @@ class ItemRepositoryImpl @Inject constructor(
                     itemName        = name,
                     itemDescription = description,
                     itemPrice       = price,
-                    itemQuantity    = quantity
+                    itemQuantity    = quantity,
+                    itemQuantityType = itemQuantityType
                 )
             ).item.toDomain()
         }
@@ -48,7 +51,8 @@ class ItemRepositoryImpl @Inject constructor(
         name: String?,
         description: String?,
         price: Double?,
-        quantity: Int?
+        quantity: Double?,
+        itemQuantityType : QuantityTypeEnum?
     ): Result<Pair<Item, Item>> = withContext(Dispatchers.IO) {
         runCatching {
             val response = api.updateItem(
@@ -57,7 +61,8 @@ class ItemRepositoryImpl @Inject constructor(
                     itemName        = name,
                     itemDescription = description,
                     itemPrice       = price,
-                    itemQuantity    = quantity
+                    itemQuantity    = quantity,
+                    itemQuantityType = itemQuantityType
                 )
             )
             Pair(response.previousItem.toDomain(), response.updatedItem.toDomain())

@@ -11,7 +11,8 @@ data class CreateItemRequest(
     @SerializedName("item_name")        val itemName: String,
     @SerializedName("item_description") val itemDescription: String?,
     @SerializedName("item_price")       val itemPrice: Double,
-    @SerializedName("item_quantity")    val itemQuantity: Int
+    @SerializedName("item_quantity")    val itemQuantity: Double,
+    @SerializedName("item_quantity_type") val itemQuantityType : QuantityTypeEnum
 )
 
 data class CreateItemResponse(
@@ -28,7 +29,8 @@ data class UpdateItemRequest(
     @SerializedName("item_name")        val itemName: String?     = null,
     @SerializedName("item_description") val itemDescription: String? = null,
     @SerializedName("item_price")       val itemPrice: Double?    = null,
-    @SerializedName("item_quantity")    val itemQuantity: Int?     = null
+    @SerializedName("item_quantity")    val itemQuantity: Double?     = null,
+    @SerializedName("item_quantity_type") val itemQuantityType : QuantityTypeEnum? = null
 )
 
 data class UpdateItemResponse(
@@ -42,7 +44,6 @@ data class DeleteItemResponse(
     @SerializedName("item")    val item: ItemDto
 )
 
-/** Request body for PATCH /v1/items/{item_id}/is-buy */
 data class IsBuyRequest(
     @SerializedName("is_buy") val isBuy: Boolean
 )

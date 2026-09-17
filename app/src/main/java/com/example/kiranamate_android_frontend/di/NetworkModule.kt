@@ -15,6 +15,9 @@ import javax.inject.Singleton
 /** Base URL for the Kiranamate backend. Change this to your production URL before release. */
 private const val BASE_URL = "http://10.0.2.2:8000/"
 
+//"https://stage.bhargav200004.me/"
+
+
 /**
  * Hilt module that provides all network-layer singletons:
  *  - [AuthInterceptor]  adds JWT header to every request

@@ -1,6 +1,7 @@
 package com.example.kiranamate_android_frontend.item.model
 
 import com.example.kiranamate_android_frontend.item.data.remote.dto.ItemDto
+import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -10,15 +11,16 @@ data class Item(
     val itemId: String,
     val itemName: String,
     val itemDescription: String?,
-    val itemPrice: String,
-    val itemQuantity: Int,
-    val isBuy: Boolean,            // true = marked to buy from market
+    val itemPrice: Double,
+    val itemQuantity: Double,
+    val itemQuantityType : QuantityTypeEnum,
+    val isBuy: Boolean,
     val createdBy: String,
     val createdAt: String,
     val updatedAt: String
 ) {
     /** Display-ready price with rupee symbol. */
-    val priceDisplay: String get() = "₹$itemPrice"
+    val priceDisplay: String get() = "$itemPrice"
 
     /**
      * Human-readable timestamp for the last update.
@@ -57,6 +59,7 @@ fun ItemDto.toDomain() = Item(
     itemDescription = itemDescription,
     itemPrice       = itemPrice,
     itemQuantity    = itemQuantity,
+    itemQuantityType = itemQuantityType,
     isBuy           = isBuy,
     createdBy       = createdBy,
     createdAt       = createdAt,
