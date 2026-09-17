@@ -124,9 +124,6 @@ class ItemListViewModel @Inject constructor(
     // ── Init: single load on creation ─────────────────────────────────────────
     init { loadItems() }
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // List operations
-    // ═══════════════════════════════════════════════════════════════════════════
 
     fun loadItems() {
         viewModelScope.launch {
@@ -134,22 +131,22 @@ class ItemListViewModel @Inject constructor(
 
             delay(2000L.milliseconds)
 
-//            _uiState.update { it.copy(isLoading = false, error = null , items = dummyItems) }
+            _uiState.update { it.copy(isLoading = false, error = null , items = dummyItems) }
 
-            itemRepository.getItems()
-                .onSuccess { items ->
-                    _uiState.update { it.copy(isLoading = false, items = items) }
-                }
-                .onFailure { e ->
-                    val is401 = e is HttpException && e.code() == 401
-                    _uiState.update {
-                        it.copy(
-                            isLoading      = false,
-                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to load items.",
-                            sessionExpired  = is401
-                        )
-                    }
-                }
+//            itemRepository.getItems()
+//                .onSuccess { items ->
+//                    _uiState.update { it.copy(isLoading = false, items = items) }
+//                }
+//                .onFailure { e ->
+//                    val is401 = e is HttpException && e.code() == 401
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading      = false,
+//                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to load items.",
+//                            sessionExpired  = is401
+//                        )
+//                    }
+//                }
         }
     }
 

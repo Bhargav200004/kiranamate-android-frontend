@@ -1,17 +1,32 @@
 package com.example.kiranamate_android_frontend.home.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOutCubic
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateInt
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,15 +38,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
@@ -47,13 +66,25 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -63,6 +94,7 @@ import com.example.kiranamate_android_frontend.home.components.ShoppingItemCard
 import com.example.kiranamate_android_frontend.home.viewmodel.HomeViewModel
 import com.example.kiranamate_android_frontend.home.viewmodel.ItemListUiState
 import com.example.kiranamate_android_frontend.home.viewmodel.ItemListViewModel
+import com.example.kiranamate_android_frontend.item.model.Item
 import com.example.kiranamate_android_frontend.ui.theme.DarkBackground
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurface
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
@@ -73,7 +105,11 @@ import com.example.kiranamate_android_frontend.ui.theme.KiraGreenContainer
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkDisabled
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkHigh
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkMedium
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.time.Duration.Companion.milliseconds
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Avatar colour helper
@@ -161,11 +197,11 @@ fun HomeScreen(
             HomeScreenTopBar(user = "Bhargav" , onLogout = {homeViewModel.logout()})
         },
         bottomBar = {
-            KiranaBottomNav(
-                onItemsClick   = { /* already on home */ },
-                onAddItemClick = { itemListViewModel.openAddSheet() },
-                selectedIndex  = 0
-            )
+//            KiranaBottomNav(
+//                onItemsClick   = { /* already on home */ },
+//                onAddItemClick = { itemListViewModel.openAddSheet() },
+//                selectedIndex  = 0
+//            )
         }
     ) { innerPadding ->
         Column(
@@ -194,27 +230,202 @@ fun HomeScreen(
                 }
                 else -> {
 
-                    LazyColumn(
-                        contentPadding      = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(filteredItems, key = { it.itemId }) { item ->
-                            ShoppingItemCard(
-                                item = item,
-                                onEditClick   = { itemListViewModel.openEditSheet(item) },
-                                onToggleIsBuy = { itemId , isBuy ->
-                                    itemListViewModel.toggleIsBuy(itemId =  itemId, currentIsBuy = isBuy)
-                                }
-                            )
-                        }
-                        item { Spacer(Modifier.height(8.dp)) }
-                    }
+                    AdvancedShoppingScreen(
+                        filteredItems = filteredItems,
+                        itemListViewModel = itemListViewModel
+                    )
+
                 }
             }
         }
     }
 }
 
+
+@Composable
+fun AdvancedShoppingScreen(
+    filteredItems: List<Item>,
+    itemListViewModel: ItemListViewModel
+) {
+    var isModalOpen by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // 1. Heavy List Component (Recomposition isolated)
+        ShoppingList(
+            filteredItems = filteredItems,
+            itemListViewModel = itemListViewModel
+        )
+
+        // 2. Zig-Zag Animated Modal Overlay
+        ZigZagModalAnimation(
+            isOpen = isModalOpen,
+            onClose = { isModalOpen = false }
+        )
+
+        // 3. Initial FAB
+        AnimatedVisibility(
+            visible = !isModalOpen,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            FloatingActionButton(onClick = { isModalOpen = true }) {
+                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
+            }
+        }
+    }
+}
+
+@Composable
+fun ZigZagModalAnimation(isOpen: Boolean, onClose: () -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val maxWidthPx = maxWidth.value
+        val maxHeightPx = maxHeight.value
+
+        val modalTopMargin = 16f
+        val modalBottomMargin = 16f
+        val modalWidth = maxWidth - 32.dp
+
+        val cartSize = 58f // Full size of the cart icon
+        val cartRadius = cartSize / 2f
+        val startX = maxWidthPx - 16f - cartRadius
+        val endX = 16f + cartRadius
+
+        val cartX = remember { Animatable(0f) }
+        val cartY = remember { Animatable(0f) }
+        var isFacingLeft by remember { mutableStateOf(true) }
+        var isRevealing by remember { mutableStateOf(false) }
+        var isContentReady by remember { mutableStateOf(false) }
+
+        LaunchedEffect(isOpen) {
+            if (isOpen) {
+                isContentReady = false
+                isRevealing = false
+
+                isFacingLeft = false
+                cartX.snapTo(maxWidthPx - 40f)
+                cartY.snapTo(maxHeightPx - 40f)
+                cartX.animateTo(maxWidthPx + 100f, tween(300))
+
+                cartX.snapTo(startX)
+                cartY.snapTo(modalTopMargin)
+                isFacingLeft = true
+                isRevealing = true
+
+                val finalY = maxHeightPx - modalBottomMargin
+                launch {
+                    cartY.animateTo(finalY, tween(2400, easing = LinearEasing))
+                }
+
+                cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+
+                isFacingLeft = false
+                cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+
+                isFacingLeft = true
+                cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+
+                isFacingLeft = false
+                cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+
+                isContentReady = true
+            } else {
+                if (isRevealing) {
+                    isContentReady = false
+
+                    launch {
+                        cartY.animateTo(modalTopMargin, tween(2400, easing = LinearEasing))
+                    }
+
+                    isFacingLeft = true
+                    cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+
+                    isFacingLeft = false
+                    cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+
+                    isFacingLeft = true
+                    cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+
+                    isFacingLeft = false
+                    cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+
+                    isRevealing = false
+
+                    cartX.snapTo(maxWidthPx + 100f)
+                    cartY.snapTo(maxHeightPx - 40f)
+
+                    isFacingLeft = true
+                    cartX.animateTo(maxWidthPx - 40f, tween(300))
+                }
+            }
+        }
+
+        if (isRevealing) {
+            val currentHeight = max(0f, cartY.value - modalTopMargin).dp
+
+            Box(
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .align(Alignment.TopCenter)
+                    .width(modalWidth)
+                    .height(currentHeight)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.Red)
+            ) {
+                if (isContentReady) {
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                    }
+                }
+            }
+        }
+
+        if (isOpen && !isContentReady || (!isOpen && isRevealing)) {
+            Icon(
+                imageVector = Icons.Default.ShoppingCart,
+                contentDescription = "Cart",
+                tint = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier
+                    .graphicsLayer {
+                        // Keep X centered on the path end points
+                        translationX = (cartX.value - cartRadius).dp.toPx()
+                        // Shift Y entirely above the expanding line so wheels touch the path
+                        translationY = (cartY.value - cartSize).dp.toPx()
+
+                        scaleX = if (isFacingLeft) -1f else 1f
+                        rotationZ = if (isFacingLeft) 15f else -15f
+                    }
+                    .size(cartSize.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun ShoppingList(
+    filteredItems: List<Item>,
+    itemListViewModel: ItemListViewModel
+) {
+    LazyColumn(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(filteredItems, key = { it.itemId }) { item ->
+            ShoppingItemCard(
+                item = item,
+                onEditClick = { itemListViewModel.openEditSheet(item) },
+                onToggleIsBuy = { itemId, isBuy ->
+                    itemListViewModel.toggleIsBuy(itemId = itemId, currentIsBuy = isBuy)
+                }
+            )
+        }
+    }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Add / Edit bottom sheet form

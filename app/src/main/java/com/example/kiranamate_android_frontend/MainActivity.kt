@@ -31,10 +31,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Kiranamate_android_frontendTheme {
-                AppNavigation(splashViewModel = splashViewModel)
-//                HomeScreen(
-//                    onNavigateToAuth = {}
-//                )
+//                AppNavigation(splashViewModel = splashViewModel)
+                HomeScreen(
+                    onNavigateToAuth = {}
+                )
 
             }
         }
