@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.kiranamate_android_frontend.auth.ui.AuthScreen
+import com.example.kiranamate_android_frontend.auth.ui.KiranamateSplashScreen
 import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel

@@ -1,18 +1,14 @@
 package com.example.kiranamate_android_frontend.home.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.animateDp
-import androidx.compose.animation.core.animateInt
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,13 +16,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,35 +27,33 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.CurrencyRupee
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,43 +64,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.kiranamate_android_frontend.home.components.HomeScreenItemList
 import com.example.kiranamate_android_frontend.home.components.HomeScreenTopBar
 import com.example.kiranamate_android_frontend.home.components.ShoppingItemCard
 import com.example.kiranamate_android_frontend.home.viewmodel.HomeViewModel
 import com.example.kiranamate_android_frontend.home.viewmodel.ItemListUiState
 import com.example.kiranamate_android_frontend.home.viewmodel.ItemListViewModel
+import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import com.example.kiranamate_android_frontend.item.model.Item
-import com.example.kiranamate_android_frontend.ui.theme.DarkBackground
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurface
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
-import com.example.kiranamate_android_frontend.ui.theme.DividerColor
 import com.example.kiranamate_android_frontend.ui.theme.ErrorRed
 import com.example.kiranamate_android_frontend.ui.theme.KiraGreen
 import com.example.kiranamate_android_frontend.ui.theme.KiraGreenContainer
-import com.example.kiranamate_android_frontend.ui.theme.OnDarkDisabled
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkHigh
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkMedium
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.max
-import kotlin.time.Duration.Companion.milliseconds
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Avatar colour helper
@@ -129,8 +110,6 @@ fun HomeScreen(
     val homeAuthState by homeViewModel.state.collectAsStateWithLifecycle()
     val filteredItems by itemListViewModel.filteredItems.collectAsStateWithLifecycle()
     val searchQuery   by itemListViewModel.searchQuery.collectAsStateWithLifecycle()
-
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(homeAuthState.navigateToAuth) {
         if (homeAuthState.navigateToAuth) {
@@ -173,23 +152,6 @@ fun HomeScreen(
     }
 
 
-    if (uiState.showSheet) {
-        ModalBottomSheet(
-            onDismissRequest  = itemListViewModel::closeSheet,
-            sheetState        = sheetState,
-            containerColor    = DarkSurface,
-            dragHandle        = {
-                BottomSheetDefaults.DragHandle(color = OnDarkDisabled)
-            }
-        ) {
-            ItemFormSheet(
-                uiState   = uiState,
-                viewModel = itemListViewModel
-            )
-        }
-    }
-
-
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -225,13 +187,14 @@ fun HomeScreen(
                 filteredItems.isEmpty() -> {
                     EmptyPlaceholder(
                         isSearching = searchQuery.isNotBlank(),
-                        onAddClick  = { itemListViewModel.openAddSheet() }
+                        onAddClick  = { itemListViewModel.cleanForm() }
                     )
                 }
                 else -> {
 
                     AdvancedShoppingScreen(
                         filteredItems = filteredItems,
+                        itemListUiState = uiState,
                         itemListViewModel = itemListViewModel
                     )
 
@@ -245,32 +208,35 @@ fun HomeScreen(
 @Composable
 fun AdvancedShoppingScreen(
     filteredItems: List<Item>,
+    itemListUiState: ItemListUiState,
     itemListViewModel: ItemListViewModel
 ) {
-    var isModalOpen by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // 1. Heavy List Component (Recomposition isolated)
-        ShoppingList(
-            filteredItems = filteredItems,
+        HomeScreenItemList(
+            itemList = filteredItems,
             itemListViewModel = itemListViewModel
         )
 
-        // 2. Zig-Zag Animated Modal Overlay
         ZigZagModalAnimation(
-            isOpen = isModalOpen,
-            onClose = { isModalOpen = false }
+            isOpen = itemListUiState.isModalOpen,
+            onClose = {
+                itemListViewModel.isModelClose()
+
+                      },
+            itemListUiState   = itemListUiState,
+            itemListViewModel = itemListViewModel
         )
 
         // 3. Initial FAB
         AnimatedVisibility(
-            visible = !isModalOpen,
+            visible = !itemListUiState.isModalOpen,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            FloatingActionButton(onClick = { isModalOpen = true }) {
+            FloatingActionButton(onClick = { itemListViewModel.isModelOpen() }) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
             }
         }
@@ -278,7 +244,13 @@ fun AdvancedShoppingScreen(
 }
 
 @Composable
-fun ZigZagModalAnimation(isOpen: Boolean, onClose: () -> Unit) {
+fun ZigZagModalAnimation(
+    isOpen: Boolean,
+    itemListUiState : ItemListUiState,
+    itemListViewModel : ItemListViewModel,
+    onClose: () -> Unit
+)
+{
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val maxWidthPx = maxWidth.value
         val maxHeightPx = maxHeight.value
@@ -371,16 +343,13 @@ fun ZigZagModalAnimation(isOpen: Boolean, onClose: () -> Unit) {
                     .width(modalWidth)
                     .height(currentHeight)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Red)
+
             ) {
-                if (isContentReady) {
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                    ) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = Color.White)
-                    }
-                }
+                    AddItemFormSheet(
+                        uiState = itemListUiState,
+                        viewModel = itemListViewModel,
+                        onClose = onClose
+                    )
             }
         }
 
@@ -391,9 +360,7 @@ fun ZigZagModalAnimation(isOpen: Boolean, onClose: () -> Unit) {
                 tint = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier
                     .graphicsLayer {
-                        // Keep X centered on the path end points
                         translationX = (cartX.value - cartRadius).dp.toPx()
-                        // Shift Y entirely above the expanding line so wheels touch the path
                         translationY = (cartY.value - cartSize).dp.toPx()
 
                         scaleX = if (isFacingLeft) -1f else 1f
@@ -405,185 +372,289 @@ fun ZigZagModalAnimation(isOpen: Boolean, onClose: () -> Unit) {
     }
 }
 
-@Composable
-fun ShoppingList(
-    filteredItems: List<Item>,
-    itemListViewModel: ItemListViewModel
-) {
-    LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        items(filteredItems, key = { it.itemId }) { item ->
-            ShoppingItemCard(
-                item = item,
-                onEditClick = { itemListViewModel.openEditSheet(item) },
-                onToggleIsBuy = { itemId, isBuy ->
-                    itemListViewModel.toggleIsBuy(itemId = itemId, currentIsBuy = isBuy)
-                }
-            )
-        }
-    }
-}
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Add / Edit bottom sheet form
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 @Composable
-private fun ItemFormSheet(
+fun AddItemFormSheet(
     uiState: ItemListUiState,
-    viewModel: ItemListViewModel
+    viewModel: ItemListViewModel,
+    onClose: () -> Unit
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .background(Color.White)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+            .padding(24.dp)
             .imePadding()
-            .navigationBarsPadding()
     ) {
-        // Sheet title
-        Text(
-            text  = if (uiState.isAddMode) "Add Item" else "Edit Item",
-            style = MaterialTheme.typography.titleLarge.copy(
-                color = OnDarkHigh, fontWeight = FontWeight.Bold
-            )
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text  = if (uiState.isAddMode) "Fill in the item details below"
-                    else "Update or remove this item",
-            style = MaterialTheme.typography.bodySmall,
-            color = OnDarkMedium
-        )
-        Spacer(Modifier.height(20.dp))
-
-        // Error banner
-        if (uiState.formError != null) {
-            Text(
-                text     = uiState.formError,
-                color    = ErrorRed,
-                style    = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(ErrorRed.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
-                    .padding(12.dp)
-            )
-            Spacer(Modifier.height(12.dp))
-        }
-
-        // Fields
-        FormLabel("Item Name *")
-        FormField(uiState.formName, viewModel::onFormNameChange, "e.g. Basmati Rice")
-
-        Spacer(Modifier.height(14.dp))
-        FormLabel("Description (Optional)")
-        FormField(uiState.formDescription, viewModel::onFormDescriptionChange, "Short note…", maxLines = 3)
-
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                FormLabel("Price (₹) *")
-                FormField(uiState.formPrice, viewModel::onFormPriceChange, "0.00", keyboardType = KeyboardType.Decimal)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                FormLabel("Quantity *")
-                FormField(uiState.formQuantity, viewModel::onFormQuantityChange, "0", keyboardType = KeyboardType.Number)
-            }
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        // Primary button (Add or Update)
-        Button(
-            onClick  = viewModel::submitForm,
-            enabled  = !uiState.isFormSubmitting,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape    = RoundedCornerShape(14.dp),
-            colors   = ButtonDefaults.buttonColors(
-                containerColor         = KiraGreen,
-                contentColor           = DarkBackground,
-                disabledContainerColor = KiraGreen.copy(alpha = 0.4f),
-                disabledContentColor   = DarkBackground.copy(alpha = 0.6f)
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            if (uiState.isFormSubmitting) {
-                CircularProgressIndicator(Modifier.size(20.dp), color = DarkBackground, strokeWidth = 2.dp)
-            } else {
-                Text(
-                    if (uiState.isAddMode) "Add Item" else "Update Item",
+            Text(
+                text = if (uiState.isAddMode) "Add Items" else "Edit Item",
+                style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold,
-                    style      = MaterialTheme.typography.bodyLarge
+                    color = Color.Black
+                )
+            )
+
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = Color.DarkGray
                 )
             }
         }
 
-        // Delete button — only in Edit mode
-        if (!uiState.isAddMode) {
-            Spacer(Modifier.height(10.dp))
-            OutlinedButton(
-                onClick  = viewModel::requestDelete,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape    = RoundedCornerShape(14.dp),
-                colors   = ButtonDefaults.outlinedButtonColors(contentColor = ErrorRed),
-                border   = androidx.compose.foundation.BorderStroke(1.dp, ErrorRed.copy(alpha = 0.5f))
-            ) {
-                Icon(Icons.Default.Delete, contentDescription = null, tint = ErrorRed, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Delete Item", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+        Spacer(modifier = Modifier.height(24.dp))
+
+        if (uiState.formError != null) {
+            Text(
+                text = uiState.formError,
+                color = Color.Red,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Red.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+                    .padding(12.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+
+        CleanFormLabel("Item")
+        CleanFormField(
+            value = uiState.formName,
+            onValueChange = { itemName ->
+                viewModel.onFormNameChange(name = itemName)
+                            } ,
+            placeholder = "Add name of item"
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        CleanFormLabel("Description") // Kept from your old code, styled to match new UI
+        CleanFormField(
+            value = uiState.formDescription,
+            onValueChange = {itemDescription ->
+                viewModel.onFormDescriptionChange(description = itemDescription)
+            },
+            placeholder = "Short note...",
+            singleLine = false
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(0.5f)) {
+                CleanFormLabel("Quantity")
+                CleanFormField(
+                    value = uiState.formQuantity,
+                    onValueChange = {itemQuality->
+                        viewModel.onFormQuantityChange(quantity = itemQuality)
+                    },
+                    placeholder = "0",
+                    keyboardType = KeyboardType.Number,
+                )
+            }
+
+            Column(modifier = Modifier.weight(0.4f)) {
+                val options =  QuantityTypeEnum.entries
+                var expanded by remember { mutableStateOf(false) }
+                var selectedOption by remember { mutableStateOf(options[options.size - 1]) }
+
+                CleanFormLabel("Unit")
+
+                Box {
+                    // The visual field (matches your existing UI style perfectly)
+                    CleanFormField(
+                        value = selectedOption.name,
+                        onValueChange = {}, // Read-only, updated via dropdown
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = "Dropdown",
+                                tint = Color.Gray,
+                                modifier = Modifier.rotate(if (expanded) 180f else 0f)
+                            )
+                        }
+                    )
+
+                    Spacer(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(Color.Transparent)
+                            .clickable { expanded = true }
+                    )
+
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        modifier = Modifier.background(Color.White)
+                    ) {
+                        options.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(text = option.name, color = Color.Black) },
+                                onClick = {
+                                    selectedOption = option
+                                    expanded = false
+                                    viewModel.onFormQuantityTypeChange(option.name)
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+
+        Spacer(Modifier.height(16.dp))
+
+        CleanFormLabel("Amount (per item)")
+        CleanFormField(
+            value = uiState.formPrice,
+            onValueChange = {itemPrice ->
+                viewModel.onFormPriceChange(price = itemPrice)
+            },
+            placeholder = "0.00",
+            keyboardType = KeyboardType.Decimal,
+            trailingIcon = {
+                Icon(
+                    imageVector = Icons.Default.CurrencyRupee,
+                    contentDescription = "Rupee",
+                    tint = MaterialTheme.colorScheme.surface
+                )
+            }
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+
+        Spacer(modifier = Modifier.weight(1f)) // Push button to bottom
+
+
+        Button(
+            onClick  = { viewModel.submitForm() },
+            enabled  = !uiState.isFormSubmitting,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF1A1A1A),
+                contentColor = Color.White,
+                disabledContainerColor = Color(0xFF1A1A1A).copy(alpha = 0.5f)
+            )
+        ) {
+            if (uiState.isFormSubmitting) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
+            } else {
+                Text(
+                    text = if (uiState.isAddMode) "Continue" else "Update Item",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp)) // Push button to bottom
+
+        Button(
+            onClick  = onClose,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onError,
+                contentColor = Color.White,
+            )
+        ) {
+                Text(
+                    text = "Cancel",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+        }
+
+        Spacer(Modifier.height(16.dp))
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Shared form helpers
-// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-internal fun FormLabel(text: String) {
+fun CleanFormLabel(text: String) {
     Text(
-        text     = text,
-        style    = MaterialTheme.typography.labelMedium,
-        color    = OnDarkMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier   = Modifier.padding(bottom = 6.dp)
+        text = text,
+        style = MaterialTheme.typography.bodyMedium.copy(
+            color = Color.DarkGray,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp
+        ),
+        modifier = Modifier.padding(bottom = 6.dp, start = 2.dp)
     )
 }
 
 @Composable
-internal fun FormField(
+fun CleanFormField(
     value: String,
     onValueChange: (String) -> Unit,
-    placeholder: String,
-    maxLines: Int = 1,
+    placeholder: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next
+    singleLine: Boolean = true,
+    trailingIcon: @Composable (() -> Unit)? = null
 ) {
-    OutlinedTextField(
-        value         = value,
+    BasicTextField(
+        value = value,
         onValueChange = onValueChange,
-        placeholder   = { Text(placeholder, color = OnDarkDisabled) },
-        maxLines      = maxLines,
-        singleLine    = maxLines == 1,
-        shape         = RoundedCornerShape(12.dp),
-        colors        = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor      = KiraGreen,
-            unfocusedBorderColor    = DividerColor,
-            focusedTextColor        = OnDarkHigh,
-            unfocusedTextColor      = OnDarkHigh,
-            cursorColor             = KiraGreen,
-            focusedContainerColor   = DarkSurface,
-            unfocusedContainerColor = DarkSurface
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        singleLine = singleLine,
+        textStyle = TextStyle(
+            color = Color.Black,
+            fontSize = 15.sp
         ),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        modifier = Modifier.fillMaxWidth()
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        BorderStroke(1.dp, Color(0xFFE0E0E0)), // Light grey border
+                        RoundedCornerShape(12.dp) // Rounded corners matching reference
+                    )
+                    .background(Color(0xFFFAFAFA), RoundedCornerShape(12.dp)) // Very subtle off-white fill
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            color = Color.LightGray,
+                            fontSize = 15.sp
+                        )
+                    }
+                    innerTextField()
+                }
+                if (trailingIcon != null) {
+                    trailingIcon()
+                }
+            }
+        }
     )
 }
+
+
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Placeholders
@@ -644,9 +715,6 @@ private fun ErrorPlaceholder(message: String, onRetry: () -> Unit) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bottom navigation
-// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun KiranaBottomNav(

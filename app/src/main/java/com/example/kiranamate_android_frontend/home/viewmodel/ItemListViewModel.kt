@@ -63,12 +63,12 @@ val dummyItems = listOf(
 data class ItemListUiState(
     // ── List ──────────────────────────────────────────────────────────────────
     val isLoading: Boolean  = true,
-    val items: List<Item>   =  emptyList(),
+    val items: List<Item>   =   emptyList(),
     val error: String?      = null,
     val sessionExpired: Boolean = false,
 
-    // ── Bottom sheet ──────────────────────────────────────────────────────────
-    val showSheet: Boolean  = false,
+    val isModalOpen : Boolean = false,
+
     /** null = Add mode, non-null = Edit mode. */
     val editingItem: Item?  = null,
 
@@ -77,6 +77,7 @@ data class ItemListUiState(
     val formDescription: String = "",
     val formPrice: String       = "",
     val formQuantity: String    = "",
+    val formQuantityType : String = "OTHER",
     val formError: String?      = null,
     val isFormSubmitting: Boolean = false,
 
@@ -129,40 +130,41 @@ class ItemListViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            delay(2000L.milliseconds)
+//            delay(2000L.milliseconds)
+//
+//            _uiState.update { it.copy(isLoading = false, error = null , items = dummyItems) }
 
-            _uiState.update { it.copy(isLoading = false, error = null , items = dummyItems) }
-
-//            itemRepository.getItems()
-//                .onSuccess { items ->
-//                    _uiState.update { it.copy(isLoading = false, items = items) }
-//                }
-//                .onFailure { e ->
-//                    val is401 = e is HttpException && e.code() == 401
-//                    _uiState.update {
-//                        it.copy(
-//                            isLoading      = false,
-//                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to load items.",
-//                            sessionExpired  = is401
-//                        )
-//                    }
-//                }
+            itemRepository.getItems()
+                .onSuccess { items ->
+                    _uiState.update { it.copy(isLoading = false, items = items) }
+                }
+                .onFailure { e ->
+                    val is401 = e is HttpException && e.code() == 401
+                    _uiState.update {
+                        it.copy(
+                            isLoading      = false,
+                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to load items.",
+                            sessionExpired  = is401
+                        )
+                    }
+                }
         }
     }
 
-    fun onSearchQueryChange(query: String) { _searchQuery.value = query }
     fun clearError()                       { _uiState.update { it.copy(error = null) } }
     fun onSessionExpiredHandled()          { _uiState.update { it.copy(sessionExpired = false) } }
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // Bottom sheet — Add / Edit
-    // ═══════════════════════════════════════════════════════════════════════════
+    fun isModelOpen() {_uiState.update {it.copy(isModalOpen = true)}}
+    fun isModelClose() {
+        _uiState.update { it.copy(isModalOpen = false) }
+        cleanForm()
+    }
+
 
     /** Open sheet in Add mode with blank form. */
-    fun openAddSheet() {
+    fun cleanForm() {
         _uiState.update {
             it.copy(
-                showSheet       = true,
                 editingItem     = null,
                 formName        = "",
                 formDescription = "",
@@ -177,7 +179,6 @@ class ItemListViewModel @Inject constructor(
     fun openEditSheet(item: Item) {
         _uiState.update {
             it.copy(
-                showSheet       = true,
                 editingItem     = item,
                 formName        = item.itemName,
                 formDescription = item.itemDescription ?: "",
@@ -188,16 +189,13 @@ class ItemListViewModel @Inject constructor(
         }
     }
 
-    fun closeSheet() {
-        _uiState.update { it.copy(showSheet = false, editingItem = null, formError = null) }
-    }
-
     // ── Form field updaters ───────────────────────────────────────────────────
 
-    fun onFormNameChange(v: String)        { _uiState.update { it.copy(formName = v) } }
-    fun onFormDescriptionChange(v: String) { _uiState.update { it.copy(formDescription = v) } }
-    fun onFormPriceChange(v: String)       { _uiState.update { it.copy(formPrice = v) } }
-    fun onFormQuantityChange(v: String)    { _uiState.update { it.copy(formQuantity = v) } }
+    fun onFormNameChange(name: String)        { _uiState.update { it.copy(formName = name) } }
+    fun onFormDescriptionChange(description: String) { _uiState.update { it.copy(formDescription = description) } }
+    fun onFormPriceChange(price: String)       { _uiState.update { it.copy(formPrice = price) } }
+    fun onFormQuantityChange(quantity : String)    { _uiState.update { it.copy(formQuantity = quantity) } }
+    fun onFormQuantityTypeChange(quantityType : String)  { _uiState.update { it.copy(formQuantityType = quantityType) } }
 
     // ── Submit (Add or Edit) ──────────────────────────────────────────────────
 
@@ -205,6 +203,7 @@ class ItemListViewModel @Inject constructor(
         val state    = _uiState.value
         val price    = state.formPrice.toDoubleOrNull()
         val quantity = state.formQuantity.toDoubleOrNull()
+        val quantityType = state.formQuantityType
 
         when {
             state.formName.isBlank() -> {
@@ -218,7 +217,7 @@ class ItemListViewModel @Inject constructor(
             }
         }
 
-        if (state.isAddMode) addItem(state, price, quantity)
+        if (state.isAddMode) addItem(state, price, quantity , QuantityTypeEnum.valueOf(quantityType) )
         else updateItem(state, price, quantity)
     }
 
@@ -232,15 +231,15 @@ class ItemListViewModel @Inject constructor(
                 quantity    = quantity,
                 itemQuantityType = itemQuantityType
             ).onSuccess { newItem ->
-                // Optimistic: prepend to local list — no GET call needed
                 _uiState.update { it.copy(
                     isFormSubmitting = false,
-                    showSheet        = false,
                     items            = listOf(newItem) + it.items
                 )}
+                isModelClose()
             }.onFailure { e ->
                 _uiState.update { it.copy(isFormSubmitting = false, formError = e.localizedMessage ?: "Failed to add item.") }
             }
+
         }
     }
 
@@ -256,10 +255,8 @@ class ItemListViewModel @Inject constructor(
                 quantity    = quantity,
                 itemQuantityType = itemQuantityType
             ).onSuccess { (_, updated) ->
-                // Optimistic: replace in local list — no GET call needed
                 _uiState.update { it.copy(
                     isFormSubmitting = false,
-                    showSheet        = false,
                     items            = it.items.map { item ->
                         if (item.itemId == editingId) updated else item
                     }
@@ -270,9 +267,6 @@ class ItemListViewModel @Inject constructor(
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // Is-Buy toggle  (PATCH /v1/items/{item_id}/is-buy)
-    // ═══════════════════════════════════════════════════════════════════════════
 
     /**
      * Optimistically flips [item.isBuy] in the local list, then fires the PATCH.
@@ -306,9 +300,6 @@ class ItemListViewModel @Inject constructor(
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // Delete
-    // ═══════════════════════════════════════════════════════════════════════════
 
     fun requestDelete() {
         _uiState.update { it.copy(showDeleteDialog = true, pendingDeleteItem = it.editingItem) }
@@ -324,7 +315,6 @@ class ItemListViewModel @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 showDeleteDialog = false,
-                showSheet        = false,
                 pendingDeleteItem = null,
                 items            = state.items.filterNot { it.itemId == item.itemId }
             )

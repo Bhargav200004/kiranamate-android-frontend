@@ -13,7 +13,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 /** Base URL for the Kiranamate backend. Change this to your production URL before release. */
-private const val BASE_URL = "http://10.0.2.2:8000/"
+private const val BASE_URL ="http://192.168.0.113:8000/"  //"http://10.0.2.2:8000/"
 
 //"https://stage.bhargav200004.me/"
 

@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel
 import com.example.kiranamate_android_frontend.home.ui.HomeScreen
@@ -31,10 +32,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Kiranamate_android_frontendTheme {
-//                AppNavigation(splashViewModel = splashViewModel)
-                HomeScreen(
-                    onNavigateToAuth = {}
-                )
+                AppNavigation(splashViewModel = splashViewModel)
+//                SplashScreen()
+//                HomeScreen(
+//                    onNavigateToAuth = {}
+//                )
 
             }
         }

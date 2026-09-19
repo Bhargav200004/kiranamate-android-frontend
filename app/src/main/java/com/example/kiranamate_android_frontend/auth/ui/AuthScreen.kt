@@ -143,7 +143,7 @@ fun AuthScreen(
 
     // ── Main Scaffold (no SnackbarHost — errors handled via ErrorCard overlay) ─
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             // Background content
@@ -188,7 +188,7 @@ fun AuthContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkBackground),
+            .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -214,20 +214,19 @@ fun AuthContent(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(108.dp)
-                        .clip(CircleShape)
-                        .background(KiraGreenContainer),
+                        .size(264.dp),
+//                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_logo_placeholder),
+                        painter = painterResource(R.drawable.kiranamate_logo_800),
                         contentDescription = "Kiranamate logo",
-                        modifier = Modifier.size(68.dp)
+                        modifier = Modifier.fillMaxSize(1f)
                     )
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(8.dp))
 
             // ── App Name ─────────────────────────────────────────────────────
             AnimatedVisibility(

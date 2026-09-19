@@ -25,7 +25,7 @@ sealed class SplashState {
     object NavigateToAuth : SplashState()
 }
 
-private const val MINIMUM_SPLASH_DURATION_MS = 1_200L   // 1.2 s branded experience
+private const val MINIMUM_SPLASH_DURATION_MS = 2_600L   // 1.2 s branded experience
 
 /**
  * Handles startup token validation while enforcing a minimum splash duration.
