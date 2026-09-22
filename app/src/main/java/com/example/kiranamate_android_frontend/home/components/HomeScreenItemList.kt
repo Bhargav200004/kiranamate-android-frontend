@@ -27,6 +27,9 @@ fun HomeScreenItemList(
                 onEditClick = { itemListViewModel.openEditSheet(item) },
                 onToggleIsBuy = { itemId, isBuy ->
                     itemListViewModel.toggleIsBuy(itemId = itemId, currentIsBuy = isBuy)
+                },
+                onDeleteClick = { item ->
+                    itemListViewModel.requestDelete(item)
                 }
             )
         }

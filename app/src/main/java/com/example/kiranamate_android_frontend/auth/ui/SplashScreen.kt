@@ -26,9 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -92,9 +94,9 @@ fun KiranamateSplashScreen() {
 
         // Animated Cart Logo
         Icon(
-            imageVector = Icons.Default.ShoppingCart,
+            painter = painterResource(id = R.drawable.ic_cart_logo),
             contentDescription = "Kiranamate Cart Logo",
-            tint = Color(0xFF008152),
+            tint = Color.Unspecified,
             modifier = Modifier
                 .offset(x = animatedMoveCart)
                 .scale(animatedScaleCart)

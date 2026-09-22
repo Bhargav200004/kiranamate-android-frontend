@@ -94,7 +94,7 @@ data class ItemListUiState(
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
-class ItemListViewModel @Inject constructor(
+class   ItemListViewModel @Inject constructor(
     private val itemRepository: ItemRepository
 ) : ViewModel() {
 
@@ -122,7 +122,6 @@ class ItemListViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    // ── Init: single load on creation ─────────────────────────────────────────
     init { loadItems() }
 
 
@@ -155,24 +154,21 @@ class ItemListViewModel @Inject constructor(
     fun onSessionExpiredHandled()          { _uiState.update { it.copy(sessionExpired = false) } }
 
     fun isModelOpen() {_uiState.update {it.copy(isModalOpen = true)}}
-    fun isModelClose() {
-        _uiState.update { it.copy(isModalOpen = false) }
-        cleanForm()
-    }
+    fun isModelClose() { _uiState.update { it.copy(isModalOpen = false) } }
 
 
     /** Open sheet in Add mode with blank form. */
     fun cleanForm() {
-        _uiState.update {
-            it.copy(
-                editingItem     = null,
-                formName        = "",
-                formDescription = "",
-                formPrice       = "",
-                formQuantity    = "",
-                formError       = null
-            )
-        }
+            _uiState.update {
+                it.copy(
+                    editingItem     = null,
+                    formName        = "",
+                    formDescription = "",
+                    formPrice       = "",
+                    formQuantity    = "",
+                    formError       = null
+                )
+            }
     }
 
     /** Open sheet in Edit mode pre-filled with [item]. */
@@ -187,6 +183,7 @@ class ItemListViewModel @Inject constructor(
                 formError       = null
             )
         }
+        isModelOpen()
     }
 
     // ── Form field updaters ───────────────────────────────────────────────────
@@ -259,8 +256,9 @@ class ItemListViewModel @Inject constructor(
                     isFormSubmitting = false,
                     items            = it.items.map { item ->
                         if (item.itemId == editingId) updated else item
-                    }
+                    },
                 )}
+                isModelClose()
             }.onFailure { e ->
                 _uiState.update { it.copy(isFormSubmitting = false, formError = e.localizedMessage ?: "Update failed.") }
             }
@@ -301,8 +299,8 @@ class ItemListViewModel @Inject constructor(
     }
 
 
-    fun requestDelete() {
-        _uiState.update { it.copy(showDeleteDialog = true, pendingDeleteItem = it.editingItem) }
+    fun requestDelete(deleteItem : Item) {
+        _uiState.update { it.copy(showDeleteDialog = true, pendingDeleteItem = deleteItem) }
     }
 
     fun cancelDelete() {

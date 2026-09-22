@@ -7,9 +7,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.kiranamate_android_frontend.auth.ui.AuthScreen
 import com.example.kiranamate_android_frontend.auth.ui.KiranamateSplashScreen
 import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
@@ -24,8 +26,10 @@ import com.example.kiranamate_android_frontend.home.ui.HomeScreen
 object Routes {
     const val SPLASH = "splash"
     const val AUTH   = "auth"
-    const val HOME   = "home"
-    // Add / Edit are now ModalBottomSheets inside HomeScreen — no nav routes needed
+    const val HOME   = "home/{userName}"
+
+
+    fun createHomeRoute(userName: String) = "home/$userName"
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -53,7 +57,8 @@ fun AppNavigation(
     LaunchedEffect(state) {
         when (state) {
             is SplashState.NavigateToHome -> {
-                navController.navigate(Routes.HOME) {
+                val userName = (state as SplashState.NavigateToHome).userName
+                navController.navigate(Routes.createHomeRoute(userName = userName)) {
                     popUpTo(Routes.SPLASH) { inclusive = true }
                 }
             }
@@ -87,8 +92,8 @@ fun AppNavigation(
         // ── Auth ──────────────────────────────────────────────────────────────
         composable(Routes.AUTH , enterTransition = { EnterTransition.None }) {
             AuthScreen(
-                onNavigateToHome = {
-                    navController.navigate(Routes.HOME) {
+                onNavigateToHome = {userName ->
+                    navController.navigate(Routes.createHomeRoute(userName = userName)) {
                         popUpTo(Routes.AUTH) { inclusive = true }
                     }
                 }
@@ -96,8 +101,15 @@ fun AppNavigation(
         }
 
         // ── Home ──────────────────────────────────────────────────────────────
-        composable(Routes.HOME , enterTransition = { EnterTransition.None }) {
+        composable(
+            Routes.HOME,
+           arguments = listOf(
+                navArgument("userName") { type = NavType.StringType },
+            ),
+            enterTransition = { EnterTransition.None }) { backStackEntry ->
+            val userName = backStackEntry.arguments?.getString("userName") ?: "Guest"
             HomeScreen(
+                userName = userName,
                 onNavigateToAuth = {
                     navController.navigate(Routes.AUTH) {
                         popUpTo(0) { inclusive = true }

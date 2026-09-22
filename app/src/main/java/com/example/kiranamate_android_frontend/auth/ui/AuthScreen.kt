@@ -88,8 +88,7 @@ private const val TAG = "AuthScreen"
 
 @Composable
 fun AuthScreen(
-    onNavigateToHome: () -> Unit,
-    // hiltViewModel() replaces viewModel() — Hilt provides AuthRepository automatically
+    onNavigateToHome: (userName: String) -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -132,11 +131,12 @@ fun AuthScreen(
     // ── Success dialog ────────────────────────────────────────────────────────
     if (state is AuthState.Success) {
         val isNew = (state as AuthState.Success).isNewUser
+        val userName = (state as AuthState.Success).userName
         WelcomeDialog(
             isNewUser = isNew,
             onDismiss = {
                 viewModel.clearSuccess()
-                onNavigateToHome()
+                onNavigateToHome(userName)
             }
         )
     }

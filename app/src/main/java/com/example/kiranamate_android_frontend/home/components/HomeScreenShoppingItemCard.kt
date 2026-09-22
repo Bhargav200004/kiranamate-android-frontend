@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.rounded.CurrencyRupee
 import androidx.compose.material.icons.rounded.MonetizationOn
@@ -47,20 +48,26 @@ fun ShoppingItemCard(
     item: Item,
     onToggleIsBuy: (itemId : String , isBuy : Boolean) -> Unit,
     onEditClick: () -> Unit,
+    onDeleteClick: (item : Item) -> Unit
 
     ) {
-    val statusColor = if (item.isBuy) MaterialTheme.colorScheme.primaryContainer else Color(0xFFF4A26C)
-    val statusTextColor = if (item.isBuy) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFFF4A26C)
+    val statusColor = if (item.isBuy) MaterialTheme.colorScheme.primaryContainer else Color(
+        0xFFE9CC6E
+    )
+    val statusTextColor = if (item.isBuy) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFFE9CC6E)
 
     OutlinedCard(
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .clickable {  onToggleIsBuy(item.itemId, item.isBuy)  },
+            .clickable { onToggleIsBuy(item.itemId, item.isBuy) },
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, statusColor), // Border matches the status badge
         colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surface // Adapts to Light/Dark background automatically
+        ),
+        elevation = CardDefaults.outlinedCardElevation(
+            defaultElevation = 18.dp
         )
     ) {
         Column(
@@ -97,12 +104,14 @@ fun ShoppingItemCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = item.itemName,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = item.itemName.let {
+                            it.first().uppercaseChar() + it.drop(1).lowercase()
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -127,6 +136,19 @@ fun ShoppingItemCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                IconButton(
+                    onClick = { onDeleteClick(item) },
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.DeleteOutline,
+                        contentDescription = "Delete Item",
+                        tint = MaterialTheme.colorScheme.errorContainer
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -138,29 +160,34 @@ fun ShoppingItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Price with a "coin" icon
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
+                Column (
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CurrencyRupee,
-                        contentDescription = "Price/Points",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CurrencyRupee,
+                            contentDescription = "Price/Points",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
 
-                    Spacer(modifier = Modifier.width(2.dp))
+                        Spacer(modifier = Modifier.height(24.dp))
 
-                    Text(
-                        text = item.priceDisplay,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                        Text(
+                            text = item.priceDisplay,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
 
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "(Qty: ${item.itemQuantity} ${item.itemQuantityType})",
+                        text = "Qty: ${item.itemQuantity} ${item.itemQuantityType}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

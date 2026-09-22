@@ -19,7 +19,7 @@ sealed class SplashState {
     object Checking : SplashState()
 
     /** Token is valid — navigate to the Home screen. */
-    object NavigateToHome : SplashState()
+    data class NavigateToHome(val userName : String) : SplashState()
 
     /** No token, or token is expired/invalid — navigate to Auth screen. */
     object NavigateToAuth : SplashState()
@@ -69,7 +69,10 @@ class SplashViewModel @Inject constructor(
         val jwt = repository.jwtFlow.first() ?: return SplashState.NavigateToAuth
 
         return repository.verifyToken(jwt).fold(
-            onSuccess = { SplashState.NavigateToHome },
+            onSuccess = {
+                SplashState.NavigateToHome(userName = it.userName)
+
+                        },
             onFailure = {
                 // Token is stale — wipe it so the user signs in fresh
                 repository.clearJwt()

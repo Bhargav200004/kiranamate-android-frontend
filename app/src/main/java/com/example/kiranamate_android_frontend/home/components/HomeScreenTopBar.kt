@@ -57,10 +57,8 @@ fun HomeScreenTopBar(user : String = "user" , onLogout : () -> Unit) {
             )
             {
                 Text(
-                    text = buildAnnotatedString {
-                        append("Hi, $user ")
-                        withStyle(SpanStyle(color = KiraOrange)) { append("👋") }
-                    },
+                    text = "Hi, $user "
+                    ,
                     style = MaterialTheme.typography.headlineLarge.copy(
                          fontWeight = FontWeight.Bold,
                         fontSize = 36.sp

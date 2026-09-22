@@ -47,7 +47,7 @@ class AuthViewModel @Inject constructor(
             repository.verifyGoogleToken(googleToken)
                 .onSuccess { authResponse: AuthResponse ->
                     repository.saveJwt(authResponse.accessToken)
-                    _state.value = AuthState.Success(isNewUser = authResponse.isNewUser)
+                    _state.value = AuthState.Success(isNewUser = authResponse.isNewUser , userName = authResponse.userName)
                 }
                 .onFailure { throwable ->
                     _state.value = AuthState.Error(error = throwable.toAuthError())
