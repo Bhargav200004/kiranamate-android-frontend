@@ -2,6 +2,10 @@ package com.example.kiranamate_android_frontend.di
 
 import com.example.kiranamate_android_frontend.auth.repository.AuthRepository
 import com.example.kiranamate_android_frontend.auth.repository.AuthRepositoryImpl
+import com.example.kiranamate_android_frontend.group.repository.GroupRepository
+import com.example.kiranamate_android_frontend.group.repository.GroupRepositoryImpl
+import com.example.kiranamate_android_frontend.item.repository.ItemRepository
+import com.example.kiranamate_android_frontend.item.repository.ItemRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -22,4 +26,16 @@ abstract class RepositoryModule {
     abstract fun bindAuthRepository(
         impl: AuthRepositoryImpl
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindItemRepository(
+        impl: ItemRepositoryImpl
+    ): ItemRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindGroupRepository(
+        impl: GroupRepositoryImpl
+    ): GroupRepository
 }

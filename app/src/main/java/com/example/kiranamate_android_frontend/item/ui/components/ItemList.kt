@@ -1,4 +1,4 @@
-package com.example.kiranamate_android_frontend.home.components
+package com.example.kiranamate_android_frontend.item.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,11 +8,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.kiranamate_android_frontend.home.viewmodel.ItemListViewModel
+import com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel
 import com.example.kiranamate_android_frontend.item.model.Item
 
 @Composable
-fun HomeScreenItemList(
+fun ItemList(
     itemList: List<Item>,
     itemListViewModel: ItemListViewModel
 ) {
@@ -22,7 +22,7 @@ fun HomeScreenItemList(
         modifier = Modifier.fillMaxSize()
     ) {
         items(itemList, key = { it.itemId }) { item ->
-            ShoppingItemCard(
+            ItemListCard(
                 item = item,
                 onEditClick = { itemListViewModel.openEditSheet(item) },
                 onToggleIsBuy = { itemId, isBuy ->

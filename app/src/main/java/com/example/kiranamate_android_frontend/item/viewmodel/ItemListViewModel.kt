@@ -1,4 +1,4 @@
-package com.example.kiranamate_android_frontend.home.viewmodel
+package com.example.kiranamate_android_frontend.item.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,19 +7,15 @@ import com.example.kiranamate_android_frontend.item.model.Item
 import com.example.kiranamate_android_frontend.item.repository.ItemRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 // ─────────────────────────────────────────────────────────────────────────────
 // State
@@ -88,9 +84,6 @@ data class ItemListUiState(
     val isAddMode: Boolean get() = editingItem == null
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ViewModel
-// ─────────────────────────────────────────────────────────────────────────────
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
@@ -99,28 +92,11 @@ class   ItemListViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ItemListUiState())
-    val uiState: StateFlow<ItemListUiState> = _uiState.asStateFlow()
-
-    /** Search query — debounced 200 ms so filtering doesn't fire on every keystroke. */
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
-
-    /** Client-side filtered list. Never triggers a network call. */
-    val filteredItems: StateFlow<List<Item>> =
-        combine(
-            _uiState,
-            _searchQuery.debounce(200.milliseconds)
-        ) { state, query ->
-            if (query.isBlank()) state.items
-            else state.items.filter { item ->
-                item.itemName.contains(query, ignoreCase = true) ||
-                item.itemDescription?.contains(query, ignoreCase = true) == true
-            }
-        }.stateIn(
-            scope   = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
-        )
+    val uiState: StateFlow<ItemListUiState> = _uiState.asStateFlow().stateIn(
+        scope   = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ItemListUiState()
+    )
 
     init { loadItems() }
 

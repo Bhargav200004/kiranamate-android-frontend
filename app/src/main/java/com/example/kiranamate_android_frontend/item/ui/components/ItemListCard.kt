@@ -1,4 +1,4 @@
-package com.example.kiranamate_android_frontend.home.components
+package com.example.kiranamate_android_frontend.item.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -39,7 +39,7 @@ import com.example.kiranamate_android_frontend.item.model.Item
 
 
 @Composable
-fun ShoppingItemCard(
+fun ItemListCard(
     modifier: Modifier = Modifier,
     item: Item,
     onToggleIsBuy: (itemId : String , isBuy : Boolean) -> Unit,

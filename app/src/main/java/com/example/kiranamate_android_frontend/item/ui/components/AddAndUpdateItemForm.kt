@@ -1,4 +1,4 @@
-package com.example.kiranamate_android_frontend.home.components
+package com.example.kiranamate_android_frontend.item.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -47,8 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kiranamate_android_frontend.home.viewmodel.ItemListUiState
-import com.example.kiranamate_android_frontend.home.viewmodel.ItemListViewModel
+import com.example.kiranamate_android_frontend.item.viewmodel.ItemListUiState
+import com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 
 @Composable

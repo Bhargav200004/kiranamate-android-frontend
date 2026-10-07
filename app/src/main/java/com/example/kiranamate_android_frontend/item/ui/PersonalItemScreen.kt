@@ -1,4 +1,4 @@
-package com.example.kiranamate_android_frontend.home.components
+package com.example.kiranamate_android_frontend.item.ui
 
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -37,28 +37,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.kiranamate_android_frontend.R
-import com.example.kiranamate_android_frontend.home.components.placeholder.EmptyListPlaceholder
-import com.example.kiranamate_android_frontend.home.viewmodel.ItemListUiState
-import com.example.kiranamate_android_frontend.home.viewmodel.ItemListViewModel
-import com.example.kiranamate_android_frontend.item.model.Item
+import com.example.kiranamate_android_frontend.item.ui.components.AddAndUpdateItemForm
+import com.example.kiranamate_android_frontend.item.ui.components.ItemList
+import com.example.kiranamate_android_frontend.item.viewmodel.ItemListUiState
+import com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.max
 
 @Composable
-fun AdvancedShoppingScreen(
-    filteredItems: List<Item>,
+fun PersonalItemScreen(
     itemListUiState: ItemListUiState,
     itemListViewModel: ItemListViewModel
 ) {
 
     Box(modifier = Modifier.fillMaxSize().padding(bottom = 55.dp)) {
-
-        if (filteredItems.isEmpty()){
-            EmptyListPlaceholder()
-        }
-
-        HomeScreenItemList(
-            itemList = filteredItems,
+        ItemList(
+            itemList = itemListUiState.items,
             itemListViewModel = itemListViewModel
         )
 
