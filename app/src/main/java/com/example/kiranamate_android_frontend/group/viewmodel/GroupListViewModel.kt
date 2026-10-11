@@ -74,6 +74,7 @@ class GroupListViewModel @Inject constructor(
 
     fun onSubmitCreateGroup() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
             groupRepository.createGroup(CreateGroupRequest(groupName = uiState.value.groupName))
                 .onSuccess {group ->
                     _uiState.update {groupListUiState ->
@@ -81,6 +82,13 @@ class GroupListViewModel @Inject constructor(
                             groups  = listOf(group) + groupListUiState.groups
                         )
                     }
+                    _uiState.update { it.copy(
+                        showCreateDialog = false,
+                        groupName = "",
+                        isError = false,
+                        errorText = "",
+                        isLoading = false
+                    ) }
                 }
                 .onFailure {e ->
                     val is401 = e is HttpException && e.code() == 401
@@ -90,7 +98,9 @@ class GroupListViewModel @Inject constructor(
                             it.copy(
                                 isLoading = false,
                                 error = "Session expired.",
-                                sessionExpired = true
+                                sessionExpired = true,
+                                isError = true,
+                                errorText = "SomeThing Wrong"
                             )
                         }
                         return@launch
@@ -98,7 +108,6 @@ class GroupListViewModel @Inject constructor(
 
                 }
         }
-        _uiState.update { it.copy(showCreateDialog = false) }
     }
     fun onSubmitAddGroup() {
         viewModelScope.launch {
@@ -174,7 +183,12 @@ class GroupListViewModel @Inject constructor(
 
     fun onSessionExpiredHandled() { _uiState.update { it.copy(sessionExpired = false) } }
 
-    fun onShowCreateDialogClick(currentStatusOfShowDialog : Boolean) { _uiState.update { it.copy(showCreateDialog = !currentStatusOfShowDialog) }}
+    fun onShowCreateDialogClick(currentStatusOfShowDialog : Boolean) { _uiState.update { it.copy(
+        showCreateDialog = !currentStatusOfShowDialog,
+        groupName = "",
+        isError = false,
+        errorText = ""
+    ) }}
     fun onShowAddDialogClick(currentStatusOfAddDialog : Boolean) { _uiState.update {
         it.copy(
             showJoinDialog = !currentStatusOfAddDialog,

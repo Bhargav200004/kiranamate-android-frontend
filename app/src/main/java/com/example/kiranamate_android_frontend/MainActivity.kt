@@ -6,10 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
-import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel
-import com.example.kiranamate_android_frontend.home.ui.HomeScreen
+import com.example.kiranamate_android_frontend.groupItemList.ui.GroupDetailsScreen
 import com.example.kiranamate_android_frontend.navigation.AppNavigation
 import com.example.kiranamate_android_frontend.ui.theme.Kiranamate_android_frontendTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,6 +34,11 @@ class MainActivity : ComponentActivity() {
 //                SplashScreen()
 //                HomeScreen(
 //                    onNavigateToAuth = {}
+//                )
+
+//                GroupDetailsScreen(
+//                    groupName = "groupName",
+//                    onNavigateBack = {  }
 //                )
 
             }

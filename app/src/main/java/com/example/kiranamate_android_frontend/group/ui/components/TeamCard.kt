@@ -30,7 +30,7 @@ fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String
             .fillMaxWidth()
             .clickable {
                 onGroupClick(
-                    "10",
+                    group.groupId,
                     group.name
                 )
             },

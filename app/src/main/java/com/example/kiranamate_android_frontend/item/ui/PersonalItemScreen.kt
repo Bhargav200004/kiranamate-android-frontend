@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.kiranamate_android_frontend.R
+import com.example.kiranamate_android_frontend.home.components.placeholder.EmptyListPlaceholder
 import com.example.kiranamate_android_frontend.item.ui.components.AddAndUpdateItemForm
 import com.example.kiranamate_android_frontend.item.ui.components.ItemList
 import com.example.kiranamate_android_frontend.item.viewmodel.ItemListUiState
@@ -51,10 +52,15 @@ fun PersonalItemScreen(
 ) {
 
     Box(modifier = Modifier.fillMaxSize().padding(bottom = 55.dp)) {
-        ItemList(
-            itemList = itemListUiState.items,
-            itemListViewModel = itemListViewModel
-        )
+        if (itemListUiState.items.isEmpty()){
+            EmptyListPlaceholder()
+        }else{
+            ItemList(
+                itemList = itemListUiState.items,
+                itemListViewModel = itemListViewModel
+            )
+        }
+
 
         ZigZagModalAnimation(
             isOpen = itemListUiState.isModalOpen,

@@ -7,7 +7,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 data class Group(
-    val poolId: String,
+    val groupId: String,
     val name : String,
     val inviteCode: String,
     val role: String,
@@ -41,7 +41,7 @@ data class Group(
 }
 
 fun GroupDto.toDomain() = Group(
-    poolId        = poolId,
+    groupId        = groupId,
     name          = name,
     inviteCode    = inviteCode,
     role          = role,

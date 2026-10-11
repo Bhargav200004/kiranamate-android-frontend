@@ -2,6 +2,8 @@ package com.example.kiranamate_android_frontend.di
 
 import com.example.kiranamate_android_frontend.auth.data.remote.KiranaAuthApi
 import com.example.kiranamate_android_frontend.group.data.GroupApi
+import com.example.kiranamate_android_frontend.groupItemList.data.remote.GroupItemApi
+import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.GroupItemDto
 import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
 import dagger.Module
 import dagger.Provides
@@ -65,4 +67,9 @@ object NetworkModule {
     @Singleton
     fun provideGroupApi(retrofit: Retrofit) : GroupApi =
         retrofit.create(GroupApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGroupItemApi(retrofit: Retrofit) : GroupItemApi =
+        retrofit.create(GroupItemApi::class.java)
 }

@@ -2,16 +2,9 @@ package com.example.kiranamate_android_frontend.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -20,12 +13,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.kiranamate_android_frontend.auth.ui.AuthScreen
-import com.example.kiranamate_android_frontend.auth.ui.KiranamateSplashScreen
 import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel
+import com.example.kiranamate_android_frontend.groupItemList.ui.GroupDetailsScreen
 import com.example.kiranamate_android_frontend.home.ui.HomeScreen
-import okhttp3.Route
 
 
 object Routes {
@@ -133,11 +125,9 @@ fun AppNavigation(
                 navArgument("groupName") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
             val groupName = backStackEntry.arguments?.getString("groupName") ?: "Group List"
 
             GroupDetailsScreen(
-                groupId = groupId,
                 groupName = groupName,
                 onNavigateBack = { navController.popBackStack() }
             )
@@ -150,20 +140,4 @@ fun AppNavigation(
     }
 }
 
-@Composable
-fun GroupDetailsScreen(groupId: String, groupName: String, onNavigateBack: () -> Boolean) {
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text("Group Id $groupId")
-            Text("GroupName $groupName" )
 
-            Button(onClick = {onNavigateBack()}) { }
-        }
-
-    }
-}

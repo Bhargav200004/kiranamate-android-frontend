@@ -56,6 +56,12 @@ fun CreateGroupDialog(
                     OutlinedTextField(
                         value = groupUiState.groupName,
                         onValueChange = { groupListViewModel.onCreateNameChange(it) },
+                        isError = groupUiState.isError,
+                        supportingText = {
+                            if (groupUiState.isError) {
+                                Text(text = groupUiState.errorText)
+                            }
+                        },
                         label = { Text("Group Name") },
                         placeholder = { Text("e.g. Roommates") },
                         singleLine = true,
@@ -81,6 +87,7 @@ fun CreateGroupDialog(
                             onClick = {
                                 groupListViewModel.onSubmitCreateGroup()
                             },
+                            enabled = !groupUiState.isLoading,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(
                                     0xFFE9CC6E

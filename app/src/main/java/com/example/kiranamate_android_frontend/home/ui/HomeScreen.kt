@@ -97,6 +97,7 @@ import com.example.kiranamate_android_frontend.group.ui.components.CreateGroupDi
 import com.example.kiranamate_android_frontend.group.ui.components.FindGroupTitleText
 import com.example.kiranamate_android_frontend.group.ui.components.GroupInviteCodeShareButton
 import com.example.kiranamate_android_frontend.group.ui.components.TeamCard
+import com.example.kiranamate_android_frontend.home.components.placeholder.EmptyListPlaceholder
 import java.util.Locale
 import java.util.Locale.getDefault
 
@@ -294,10 +295,13 @@ fun HomeScreen(
                     ) { tabIndex ->
                         when (tabIndex) {
                             0 -> {
-                                PersonalItemScreen(
-                                    itemListUiState = itemListUiState,
-                                    itemListViewModel = itemListViewModel
-                                )
+
+                                    PersonalItemScreen(
+                                        itemListUiState = itemListUiState,
+                                        itemListViewModel = itemListViewModel
+                                    )
+
+
                             }
                             1 -> {
                                 GroupsListScreen(
