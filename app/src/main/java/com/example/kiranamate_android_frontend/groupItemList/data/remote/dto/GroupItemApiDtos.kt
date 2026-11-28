@@ -5,7 +5,9 @@ import com.google.gson.annotations.SerializedName
 
 data class GroupItemListResponse(
     @SerializedName("pool_items")   val groupItems: List<GroupItemDto>,
-    @SerializedName("message") val message: String
+    @SerializedName("message") val message: String,
+    @SerializedName("has_more") val hasMore: Boolean,
+    @SerializedName("next_offset") val nextOffset: Int?
 )
 
 data class CreateGroupItemRequest(

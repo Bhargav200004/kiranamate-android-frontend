@@ -1,14 +1,23 @@
 package com.example.kiranamate_android_frontend.groupItemList.model
 
+import android.view.Display
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.GroupItemDto
+import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem.Companion.calculateDateHeader
+import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem.Companion.calculateTimeDisplay
+import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem.Companion.parseDate
 import com.example.kiranamate_android_frontend.item.data.remote.dto.ItemDto
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.time.Instant
 
 data class GroupItem(
+    val groupId : String? = null,
     val itemId: String,
     val itemName: String,
     val itemDescription: String?,
@@ -18,49 +27,81 @@ data class GroupItem(
     val isBuy: Boolean,
     val createdBy: String,
     val createdAt: String,
-) {
-    /** Display-ready price with rupee symbol. */
-    val priceDisplay: String get() = "$itemPrice"
 
-    /**
-     * Human-readable timestamp for the last update.
-     * Examples: "Today at 2:30 PM", "Yesterday at 9:00 AM", "Aug 31 at 2:00 PM"
-     */
-    val timeDisplay: String
-        get() = try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
-                .also { it.timeZone = TimeZone.getTimeZone("UTC") }
-            val date = sdf.parse(createdAt) ?: return ""
+    val priceDisplay: String,
+    val timeDisplay : String,
+    val dateHeaderDisplay: String
+){
+    companion object {
 
-            val calNow  = Calendar.getInstance()
+        fun parseDate(createdAt: String): Date? {
+            return try {
+                val cleanDateString = createdAt.substringBefore(".").removeSuffix("Z")
+                val sdf = SimpleDateFormat(
+                    "yyyy-MM-dd'T'HH:mm:ss",
+                    Locale.getDefault()
+                )
+                sdf.parse(cleanDateString)
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        fun calculateDateHeader(date: Date?): String {
+            if (date == null) return "Bhargav"
+
+            val calNow = Calendar.getInstance()
             val calDate = Calendar.getInstance().also { it.time = date }
 
-            val timeFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
-            val timeStr = timeFmt.format(date)
+            // Normalize both calendars to midnight to safely calculate day differences
+            calNow.set(Calendar.HOUR_OF_DAY, 0)
+            calNow.set(Calendar.MINUTE, 0)
+            calNow.set(Calendar.SECOND, 0)
+            calNow.set(Calendar.MILLISECOND, 0)
 
+            calDate.set(Calendar.HOUR_OF_DAY, 0)
+            calDate.set(Calendar.MINUTE, 0)
+            calDate.set(Calendar.SECOND, 0)
+            calDate.set(Calendar.MILLISECOND, 0)
+
+            val diffMillis = calNow.timeInMillis - calDate.timeInMillis
+            val diffDays = diffMillis / (24 * 60 * 60 * 1000)
             val sameYear = calDate.get(Calendar.YEAR) == calNow.get(Calendar.YEAR)
-            val dayDiff  = calNow.get(Calendar.DAY_OF_YEAR) - calDate.get(Calendar.DAY_OF_YEAR)
 
-            when {
-                sameYear && dayDiff == 0 -> "Today at $timeStr"
-                sameYear && dayDiff == 1 -> "Yesterday at $timeStr"
-                else -> SimpleDateFormat("MMM d 'at' h:mm a", Locale.getDefault()).format(date)
+            return when {
+                diffDays == 0L -> "Today"
+                diffDays == 1L -> "Yesterday"
+                sameYear -> SimpleDateFormat("MMM d", Locale.getDefault()).format(date)
+                else -> SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(date)
             }
-        } catch (_: Exception) {
-            ""
         }
+
+        fun calculateTimeDisplay(date: Date?): String {
+            if (date == null) return ""
+            return SimpleDateFormat("h:mm a", Locale.getDefault()).format(date)
+        }
+    }
 }
 
 // ── Mapper ────────────────────────────────────────────────────────────────────
 
-fun GroupItemDto.toDomain() = GroupItem(
-    itemId          = itemId,
-    itemName        = itemName,
-    itemDescription = itemDescription,
-    itemPrice       = itemPrice,
-    itemQuantity    = itemQuantity,
-    itemQuantityType = itemQuantityType,
-    isBuy           = isBuy,
-    createdBy       = createdBy,
-    createdAt       = createdAt
-)
+fun GroupItemDto.toDomain() : GroupItem {
+
+    val dateHeader = calculateDateHeader(parseDate(createdAt))
+    val timeStr = calculateTimeDisplay(parseDate(createdAt))
+
+    return GroupItem(
+        itemId = itemId,
+        itemName = itemName,
+        itemDescription = itemDescription,
+        itemPrice = itemPrice,
+        itemQuantity = itemQuantity,
+        itemQuantityType = itemQuantityType,
+        isBuy = isBuy,
+        createdBy = createdBy,
+        createdAt = createdAt,
+        priceDisplay    = "$itemPrice",
+        timeDisplay     = timeStr,
+        dateHeaderDisplay = dateHeader
+    )
+}

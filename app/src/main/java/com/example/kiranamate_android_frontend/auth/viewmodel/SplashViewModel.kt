@@ -69,10 +69,8 @@ class SplashViewModel @Inject constructor(
         val jwt = repository.jwtFlow.first() ?: return SplashState.NavigateToAuth
 
         return repository.verifyToken(jwt).fold(
-            onSuccess = {
-                SplashState.NavigateToHome(userName = it.userName)
-
-                        },
+            onSuccess = {jwtPayLoadResponse ->
+                SplashState.NavigateToHome(userName = jwtPayLoadResponse.userName) },
             onFailure = {
                 // Token is stale — wipe it so the user signs in fresh
                 repository.clearJwt()

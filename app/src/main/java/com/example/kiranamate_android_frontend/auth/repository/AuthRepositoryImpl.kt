@@ -5,6 +5,7 @@ import com.example.kiranamate_android_frontend.auth.data.remote.KiranaAuthApi
 import com.example.kiranamate_android_frontend.auth.data.remote.dto.GoogleTokenRequest
 import com.example.kiranamate_android_frontend.auth.data.remote.dto.JWTPayloadResponse
 import com.example.kiranamate_android_frontend.auth.data.remote.dto.JWTVerifyRequest
+import com.example.kiranamate_android_frontend.auth.data.remote.dto.PoolNotificationResponse
 import com.example.kiranamate_android_frontend.auth.model.AuthResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -25,10 +26,10 @@ class AuthRepositoryImpl @Inject constructor(
     private val tokenStore: TokenDataStore
 ) : AuthRepository {
 
-    override suspend fun verifyGoogleToken(googleToken: String): Result<AuthResponse> =
+    override suspend fun verifyGoogleToken(googleToken: String , fmcId : String?): Result<AuthResponse> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val response = api.authenticateWithGoogle(GoogleTokenRequest(googleToken))
+                val response = api.authenticateWithGoogle(GoogleTokenRequest(googleToken , fmcId = fmcId))
                 AuthResponse(
                     accessToken     = response.accessToken,
                     isNewUser       = response.isNewUser,

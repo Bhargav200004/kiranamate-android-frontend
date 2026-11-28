@@ -1,6 +1,7 @@
 package com.example.kiranamate_android_frontend
 
 import android.app.Application
+import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
 
 /**
@@ -8,4 +9,10 @@ import dagger.hilt.android.HiltAndroidApp
  * All Hilt-injected objects are rooted here.
  */
 @HiltAndroidApp
-class KiranamateApp : Application()
+class KiranamateApp : Application(){
+    override fun onCreate() {
+        super.onCreate()
+        FirebaseApp.initializeApp(this)
+    }
+
+}

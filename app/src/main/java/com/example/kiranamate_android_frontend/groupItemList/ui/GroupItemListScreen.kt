@@ -175,7 +175,7 @@ fun GroupDetailsScreen(
                 groupItemListUiState.error != null -> {
                     ErrorPlaceholder(
                         message = groupItemListUiState.error!!,
-                        onRetry = { groupItemListViewModel.clearError(); groupItemListViewModel.loadGroupItems("") }
+                        onRetry = { groupItemListViewModel.clearError(); }
                     )
                 }
                 else -> {
@@ -202,7 +202,8 @@ fun GroupItemListScreen(
             EmptyListPlaceholder()
         }else{
             GroupItemList(
-                groupItemList = groupItemListUiState.groupItems,
+                groupedItems = groupItemListUiState.groupedItems,
+                groupItemListUiState = groupItemListUiState,
                 groupItemListViewModel = groupItemListViewModel
             )
         }

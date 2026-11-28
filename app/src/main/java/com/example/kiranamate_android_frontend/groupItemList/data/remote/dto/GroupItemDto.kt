@@ -2,7 +2,7 @@ package com.example.kiranamate_android_frontend.groupItemList.data.remote.dto
 
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import com.google.gson.annotations.SerializedName
-
+import java.util.Date
 
 
 data class GroupItemDto(

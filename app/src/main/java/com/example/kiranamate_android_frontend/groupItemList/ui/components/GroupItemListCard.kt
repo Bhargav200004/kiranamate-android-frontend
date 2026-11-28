@@ -172,7 +172,7 @@ fun GroupItemListCard(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         Text(
-                            text = groupItem.priceDisplay,
+                            text = groupItem.priceDisplay ?: "No Price",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface

@@ -72,6 +72,7 @@ fun AppNavigation(
         }
     }
 
+
     NavHost(
         navController    = navController,
         startDestination = Routes.SPLASH,
@@ -133,8 +134,6 @@ fun AppNavigation(
             )
 
         }
-
-
 
 
     }

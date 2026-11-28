@@ -1,6 +1,7 @@
 package com.example.kiranamate_android_frontend.auth.repository
 
 import com.example.kiranamate_android_frontend.auth.data.remote.dto.JWTPayloadResponse
+import com.example.kiranamate_android_frontend.auth.data.remote.dto.PoolNotificationResponse
 import com.example.kiranamate_android_frontend.auth.model.AuthResponse
 import kotlinx.coroutines.flow.Flow
 
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
  */
 interface AuthRepository {
     /** Send the Google ID token to the Kiranamate backend and receive a JWT. */
-    suspend fun verifyGoogleToken(googleToken: String): Result<AuthResponse>
+    suspend fun verifyGoogleToken(googleToken: String , fmcId : String?): Result<AuthResponse>
 
     /**
      * Validate an existing JWT against the backend.

@@ -7,3 +7,15 @@ data class JWTPayloadResponse(
     @SerializedName("email")   val email: String,
     @SerializedName("user_name") val userName : String
 )
+
+data class PoolNotificationResponse(
+        @SerializedName("message") val message : String,
+        @SerializedName("pool_id") val poolId : String,
+        @SerializedName("notified_count") val notifiedCount : String
+)
+
+
+//class PoolNotificationResponse(BaseModel):
+//    message: str
+//pool_id: UUID
+//notified_count: int

@@ -1,19 +1,13 @@
 package com.example.kiranamate_android_frontend.groupItemList.repository
 
+import com.example.kiranamate_android_frontend.auth.data.remote.dto.PoolNotificationResponse
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.GroupItemApi
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.CreateGroupItemRequest
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.IsBuyGroupRequest
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.UpdateGroupItemRequest
 import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem
 import com.example.kiranamate_android_frontend.groupItemList.model.toDomain
-import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
-import com.example.kiranamate_android_frontend.item.data.remote.dto.CreateItemRequest
-import com.example.kiranamate_android_frontend.item.data.remote.dto.IsBuyRequest
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
-import com.example.kiranamate_android_frontend.item.data.remote.dto.UpdateItemRequest
-import com.example.kiranamate_android_frontend.item.model.Item
-import com.example.kiranamate_android_frontend.item.model.toDomain
-import com.example.kiranamate_android_frontend.item.repository.ItemRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -24,9 +18,12 @@ class GroupItemRepositoryImpl @Inject constructor(
     private val api: GroupItemApi
 ) : GroupItemRepository {
 
-    override suspend fun getGroupItems(groupId : String): Result<List<GroupItem>> =
+    override suspend fun getGroupItems(groupId : String , limit : Int, offset: Int): Result<Pair<List<GroupItem>, Boolean>> =
         withContext(Dispatchers.IO) {
-            runCatching { api.getGroupItems(groupId = groupId).groupItems.map { it.toDomain() } }
+            runCatching {
+                val apiResponse = api.getGroupItems(groupId = groupId , limit = limit , offset = offset)
+                Pair(apiResponse.groupItems.map { it.toDomain() } , apiResponse.hasMore)
+            }
         }
 
     override suspend fun createGroupItem(
@@ -81,10 +78,10 @@ class GroupItemRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateIsBuy(groupItemId: String, isBuy: Boolean): Result<Boolean> =
+    override suspend fun updateGroupItemIsBuy(groupId : String ,groupItemId: String, isBuy: Boolean): Result<Boolean> =
         withContext(Dispatchers.IO) {
             runCatching {
-                api.updateGroupIsBuy(groupItemId, IsBuyGroupRequest(
+                api.updateGroupIsBuy(groupId, IsBuyGroupRequest(
                     groupItemId = groupItemId,
                     isBuy = isBuy
                 )).isBuy

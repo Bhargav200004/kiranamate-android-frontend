@@ -9,9 +9,11 @@ import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityType
 import com.example.kiranamate_android_frontend.item.model.Item
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -23,45 +25,15 @@ import javax.inject.Inject
 // State
 // ─────────────────────────────────────────────────────────────────────────────
 
-val dummyItems = listOf(
-    Item("1", "Basmati Rice", "Premium aged basmati rice", 120.50, 5.0, QuantityTypeEnum.KILOGRAM, true, "user123", "2026-09-17T08:00:00Z", "2026-09-17T08:00:00Z"),
-    Item("2", "Whole Wheat Flour", null, 45.00, 10.0, QuantityTypeEnum.KILOGRAM, true, "user123", "2026-09-16T10:30:00Z", "2026-09-16T10:30:00Z"),
-    Item("3", "Organic Eggs", "Farm fresh brown eggs", 80.00, 1.0, QuantityTypeEnum.DOZEN, false, "user456", "2026-09-15T14:20:00Z", "2026-09-15T14:20:00Z"),
-    Item("4", "Sunflower Oil", "Refined cooking oil", 150.00, 2.0, QuantityTypeEnum.LITER, true, "user123", "2026-09-14T09:15:00Z", "2026-09-14T09:15:00Z"),
-    Item("5", "Table Salt", "Iodized salt", 25.00, 500.0, QuantityTypeEnum.GRAM, false, "user789", "2026-09-13T11:45:00Z", "2026-09-13T11:45:00Z"),
-    Item("6", "Granulated Sugar", null, 40.00, 1.0, QuantityTypeEnum.KILOGRAM, true, "user123", "2026-09-12T16:05:00Z", "2026-09-12T16:05:00Z"),
-    Item("7", "Fresh Milk", "Full cream cow milk", 66.00, 1.5, QuantityTypeEnum.LITER, true, "user456", "2026-09-11T07:30:00Z", "2026-09-11T07:30:00Z"),
-    Item("8", "Toor Dal", "Yellow pigeon peas", 160.00, 1.0, QuantityTypeEnum.KILOGRAM, false, "user789", "2026-09-10T12:00:00Z", "2026-09-10T12:00:00Z"),
-    Item("9", "Green Tea Bags", "Rich in antioxidants", 145.00, 1.0, QuantityTypeEnum.PIECE, true, "user123", "2026-09-09T08:25:00Z", "2026-09-09T08:25:00Z"),
-    Item("10", "Bottled Water", null, 20.00, 500.0, QuantityTypeEnum.MILLILITER, false, "user456", "2026-09-08T15:10:00Z", "2026-09-08T15:10:00Z"),
-
-    Item("11", "Red Apples", "Sweet Washington apples", 200.00, 1.0, QuantityTypeEnum.KILOGRAM, true, "user123", "2026-09-07T10:00:00Z", "2026-09-07T10:00:00Z"),
-    Item("12", "Bananas", null, 60.00, 1.0, QuantityTypeEnum.HALFDOZEN, false, "user789", "2026-09-06T09:40:00Z", "2026-09-06T09:40:00Z"),
-    Item("13", "Potatoes", "Locally sourced", 30.00, 2.0, QuantityTypeEnum.KILOGRAM, true, "user123", "2026-09-05T13:50:00Z", "2026-09-05T13:50:00Z"),
-    Item("14", "Onions", null, 40.00, 3.0, QuantityTypeEnum.KILOGRAM, true, "user456", "2026-09-04T11:20:00Z", "2026-09-04T11:20:00Z"),
-    Item("15", "Garlic", "Fresh garlic bulbs", 10.00, 250.0, QuantityTypeEnum.GRAM, false, "user123", "2026-09-03T14:30:00Z", "2026-09-03T14:30:00Z"),
-    Item("16", "Ginger", null, 15.00, 100.0, QuantityTypeEnum.GRAM, true, "user789", "2026-09-02T16:15:00Z", "2026-09-02T16:15:00Z"),
-    Item("17", "Coriander Bundle", "Freshly picked", 15.00, 1.0, QuantityTypeEnum.OTHER, false, "user123", "2026-09-01T08:05:00Z", "2026-09-01T08:05:00Z"),
-    Item("18", "Tomatoes", "Hybrid red tomatoes", 50.00, 1.5, QuantityTypeEnum.KILOGRAM, true, "user456", "2026-08-31T09:55:00Z", "2026-08-31T09:55:00Z"),
-    Item("19", "Cumin Seeds", "Jeera whole", 85.00, 200.0, QuantityTypeEnum.GRAM, true, "user123", "2026-08-30T10:45:00Z", "2026-08-30T10:45:00Z"),
-    Item("20", "Turmeric Powder", null, 45.00, 250.0, QuantityTypeEnum.GRAM, false, "user789", "2026-08-29T12:35:00Z", "2026-08-29T12:35:00Z"),
-
-    Item("21", "Red Chili Powder", "Spicy dark red chili", 65.00, 250.0, QuantityTypeEnum.GRAM, true, "user123", "2026-08-28T14:10:00Z", "2026-08-28T14:10:00Z"),
-    Item("22", "Coffee Beans", "Roasted Arabica beans", 350.00, 500.0, QuantityTypeEnum.GRAM, false, "user456", "2026-08-27T15:25:00Z", "2026-08-27T15:25:00Z"),
-    Item("23", "Digestive Biscuits", null, 40.00, 1.0, QuantityTypeEnum.PIECE, true, "user123", "2026-08-26T08:50:00Z", "2026-08-26T08:50:00Z"),
-    Item("24", "Dishwashing Liquid", "Lemon breeze scent", 99.00, 750.0, QuantityTypeEnum.MILLILITER, true, "user789", "2026-08-25T11:00:00Z", "2026-08-25T11:00:00Z"),
-    Item("25", "Laundry Detergent", "Front load matic", 450.00, 2.0, QuantityTypeEnum.KILOGRAM, false, "user123", "2026-08-24T13:40:00Z", "2026-08-24T13:40:00Z"),
-    Item("26", "Bathing Soap", null, 35.00, 1.0, QuantityTypeEnum.PIECE, true, "user456", "2026-08-23T09:15:00Z", "2026-08-23T09:15:00Z"),
-    Item("27", "Toothpaste", "Cavity protection", 85.00, 150.0, QuantityTypeEnum.GRAM, true, "user123", "2026-08-22T10:30:00Z", "2026-08-22T10:30:00Z"),
-    Item("28", "Shampoo", "Anti-dandruff formula", 180.00, 340.0, QuantityTypeEnum.MILLILITER, false, "user789", "2026-08-21T16:50:00Z", "2026-08-21T16:50:00Z"),
-    Item("29", "Brown Bread", "100% whole wheat", 55.00, 1.0, QuantityTypeEnum.PIECE, true, "user123", "2026-08-20T07:20:00Z", "2026-08-20T07:20:00Z"),
-    Item("30", "Butter", "Salted table butter", 260.00, 500.0, QuantityTypeEnum.GRAM, false, "user456", "2026-08-19T14:05:00Z", "2026-08-19T14:05:00Z")
-)
-
 data class GroupItemListUiState(
     // ── List ──────────────────────────────────────────────────────────────────
     val isLoading: Boolean  = true,
+    val isLoadingMore: Boolean = false,
+    val hasMore: Boolean = false,
+    val currentOffset: Int = 0,
+
     val groupItems: List<GroupItem>   = emptyList(),
+    val groupedItems: Map<String, List<GroupItem>> = emptyMap(),
     val error: String?      = null,
     val sessionExpired: Boolean = false,
 
@@ -84,8 +56,26 @@ data class GroupItemListUiState(
     val pendingDeleteItem: GroupItem?  = null
 ) {
     val isAddMode: Boolean get() = editingGroupItem == null
+
 }
 
+sealed class GrocerySyncEvent {
+    data class ItemAdded(val item: GroupItem) : GrocerySyncEvent()
+    data class ItemUpdated(val item: GroupItem) : GrocerySyncEvent()
+    data class ItemDeleted(val groupId: String, val itemId: String) : GrocerySyncEvent()
+    data class ItemIsBuyToggled(val groupId: String, val itemId: String, val isBuy: Boolean) : GrocerySyncEvent()
+}
+
+object GroceryEventManager {
+    private val _syncEvents = MutableSharedFlow<GrocerySyncEvent>(extraBufferCapacity = 10)
+    val syncEvents = _syncEvents.asSharedFlow()
+
+    suspend fun emitEvent(event: GrocerySyncEvent) {
+        _syncEvents.emit(event)
+    }
+}
+
+private const val PAGE_LIMIT = 20
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
@@ -103,82 +93,185 @@ class GroupItemListViewModel @Inject constructor(
     private val groupId: String = checkNotNull(savedStateHandle["groupId"])
 
     init {
-        loadGroupItems(groupId = groupId )
+        loadGroupItems(groupId = groupId ,isRefresh = true)
+        observeActiveFCMUpdates(currentGroupId = groupId)
     }
 
+    fun loadMoreItems() {
+        if (!_uiState.value.isLoadingMore && _uiState.value.hasMore){
+            loadGroupItems(groupId = groupId, isRefresh = false)
+        }
+    }
 
-    fun loadGroupItems(groupId : String) {
+    /**
+     * Helper extension to automatically sync the raw list with the grouped map.
+     * Since the heavy Date parsing was moved to the Mapper, `groupBy` is now an
+     * extremely fast string comparison that won't block the main thread.
+     */
+    /**
+     * Helper extension to automatically sync, sort, and group the list.
+     */
+    private fun GroupItemListUiState.withUpdatedItems(newItems: List<GroupItem>): GroupItemListUiState {
+        // 1. Sort purely by time first.
+        // This guarantees the Date Headers (Today, Yesterday) stay in perfect top-to-bottom order.
+        val purelyTimeSorted = newItems.sortedByDescending { it.createdAt }
+
+        // 2. Group them into their date buckets using the perfect timeline
+        val grouped = purelyTimeSorted.groupBy { it.dateHeaderDisplay }
+
+        // 3. Sort the items INSIDE each specific date bucket
+        // Purchased (true) stay at the top, Pending (false) sink to the bottom
+        val properlySortedGroups = grouped.mapValues { (_, itemsInDate) ->
+            itemsInDate.sortedWith(
+                compareByDescending<GroupItem> { !it.isBuy }
+                    .thenByDescending { it.createdAt }
+            )
+        }
+
+        return this.copy(
+            groupItems = purelyTimeSorted, // The raw list stays strictly chronological
+            groupedItems = properlySortedGroups // The UI map gets the internal sorting
+        )
+    }
+
+    private fun loadGroupItems(groupId: String, isRefresh: Boolean) {
         viewModelScope.launch {
-//            if (groupId.isEmpty()){
-//                _uiState.update { it.copy(isLoading = false , error = "You don't have any enrollment in group so please go back and create a group or join any family group") }
-//                return@launch
-//            }
+            if (groupId.isEmpty()) return@launch
 
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            if (isRefresh) {
+                _uiState.update { it.copy(isLoading = true, currentOffset = 0, hasMore = false) }
+            } else {
+                _uiState.update { it.copy(isLoadingMore = true) }
+            }
 
-            groupItemRepository.getGroupItems(groupId = groupId)
-                .onSuccess { groupItems ->
-                    _uiState.update { it.copy(isLoading = false, groupItems = groupItems) }
+            val offsetToFetch = _uiState.value.currentOffset
+
+            groupItemRepository.getGroupItems(
+                groupId = groupId,
+                limit = PAGE_LIMIT,
+                offset = offsetToFetch
+            )
+                .onSuccess { (fetchedItems, hasMore) ->
+                    _uiState.update { currentState ->
+                        // If refreshing, replace the list. If paginating, append to the bottom.
+                        val newRawList = if (isRefresh) {
+                            fetchedItems
+                        } else {
+                            (currentState.groupItems + fetchedItems).distinctBy { it.itemId }
+                        }
+
+                        // withUpdatedItems handles the sorting and date-grouping automatically
+                        currentState.withUpdatedItems(newRawList).copy(
+                            isLoading = false,
+                            isLoadingMore = false,
+                            hasMore = hasMore,
+                            currentOffset = offsetToFetch + PAGE_LIMIT // Advance the offset
+                        )
+                    }
                 }
                 .onFailure { e ->
-                    val is401 = e is HttpException && e.code() == 401
                     _uiState.update {
                         it.copy(
-                            isLoading      = false,
-                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to load items.",
-                            sessionExpired  = is401
+                            isLoading = false,
+                            isLoadingMore = false,
+                            error = e.localizedMessage ?: "Failed to load items."
                         )
                     }
                 }
         }
     }
 
-    fun clearError()                       { _uiState.update { it.copy(error = null) } }
-    fun onSessionExpiredHandled()          { _uiState.update { it.copy(sessionExpired = false) } }
+    private fun observeActiveFCMUpdates(currentGroupId: String) {
+        viewModelScope.launch {
+            GroceryEventManager.syncEvents.collect { event ->
+                when (event) {
+                    is GrocerySyncEvent.ItemAdded -> {
+                        if (event.item.groupId == currentGroupId) {
+                            _uiState.update { currentState ->
+                                if (currentState.groupItems.any { it.itemId == event.item.itemId }) {
+                                    currentState
+                                } else {
+                                    val newItems = listOf(event.item) + currentState.groupItems
+                                    currentState.withUpdatedItems(newItems)
+                                }
+                            }
+                        }
+                    }
+                    is GrocerySyncEvent.ItemUpdated -> {
+                        if (event.item.groupId == currentGroupId) {
+                            _uiState.update { currentState ->
+                                val newItems = currentState.groupItems.map {
+                                    if (it.itemId == event.item.itemId) event.item else it
+                                }
+                                currentState.withUpdatedItems(newItems)
+                            }
+                        }
+                    }
+                    is GrocerySyncEvent.ItemDeleted -> {
+                        if (event.groupId == currentGroupId) {
+                            _uiState.update { currentState ->
+                                val newItems = currentState.groupItems.filterNot { it.itemId == event.itemId }
+                                currentState.withUpdatedItems(newItems)
+                            }
+                        }
+                    }
+                    is GrocerySyncEvent.ItemIsBuyToggled -> {
+                        if (event.groupId == currentGroupId) {
+                            _uiState.update { currentState ->
+                                val newItems = currentState.groupItems.map {
+                                    if (it.itemId == event.itemId) it.copy(isBuy = event.isBuy) else it
+                                }
+                                currentState.withUpdatedItems(newItems)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-    fun isModelOpen() {_uiState.update {it.copy(isModalOpen = true)}}
-    fun isModelClose() { _uiState.update { it.copy(isModalOpen = false) } }
-
+    fun clearError()              { _uiState.update { it.copy(error = null) } }
+    fun onSessionExpiredHandled() { _uiState.update { it.copy(sessionExpired = false) } }
+    fun isModelOpen()             { _uiState.update { it.copy(isModalOpen = true) } }
+    fun isModelClose()            { _uiState.update { it.copy(isModalOpen = false) } }
 
     /** Open sheet in Add mode with blank form. */
     fun cleanForm() {
-            _uiState.update {
-                it.copy(
-                    editingGroupItem     = null,
-                    formName        = "",
-                    formDescription = "",
-                    formPrice       = "",
-                    formQuantity    = "",
-                    formError       = null
-                )
-            }
+        _uiState.update {
+            it.copy(
+                editingGroupItem = null,
+                formName         = "",
+                formDescription  = "",
+                formPrice        = "",
+                formQuantity     = "",
+                formError        = null
+            )
+        }
     }
 
-    /** Open sheet in Edit mode pre-filled with [item]. */
+    /** Open sheet in Edit mode pre-filled with [groupItem]. */
     fun openEditSheet(groupItem: GroupItem) {
         _uiState.update {
             it.copy(
-                editingGroupItem     = groupItem,
-                formName        = groupItem.itemName,
-                formDescription = groupItem.itemDescription ?: "",
-                formPrice       = groupItem.priceDisplay,
-                formQuantity    = groupItem.itemQuantity.toString(),
-                formError       = null
+                editingGroupItem = groupItem,
+                formName         = groupItem.itemName,
+                formDescription  = groupItem.itemDescription ?: "",
+                formPrice        = groupItem.priceDisplay,
+                formQuantity     = groupItem.itemQuantity.toString(),
+                formError        = null
             )
         }
         isModelOpen()
     }
 
     // ── Form field updaters ───────────────────────────────────────────────────
-
-    fun onFormNameChange(name: String)        { _uiState.update { it.copy(formName = name) } }
+    fun onFormNameChange(name: String)               { _uiState.update { it.copy(formName = name) } }
     fun onFormDescriptionChange(description: String) { _uiState.update { it.copy(formDescription = description) } }
-    fun onFormPriceChange(price: String)       { _uiState.update { it.copy(formPrice = price) } }
-    fun onFormQuantityChange(quantity : String)    { _uiState.update { it.copy(formQuantity = quantity) } }
-    fun onFormQuantityTypeChange(quantityType : String)  { _uiState.update { it.copy(formQuantityType = quantityType) } }
+    fun onFormPriceChange(price: String)             { _uiState.update { it.copy(formPrice = price) } }
+    fun onFormQuantityChange(quantity: String)       { _uiState.update { it.copy(formQuantity = quantity) } }
+    fun onFormQuantityTypeChange(quantityType: String) { _uiState.update { it.copy(formQuantityType = quantityType) } }
 
     // ── Submit (Add or Edit) ──────────────────────────────────────────────────
-
     fun submitForm() {
         val state    = _uiState.value
         val price    = state.formPrice.toDoubleOrNull()
@@ -197,98 +290,90 @@ class GroupItemListViewModel @Inject constructor(
             }
         }
 
-
-        if (state.isAddMode) addGroupItem(state, groupId, price, quantity , QuantityTypeEnum.valueOf(quantityType) )
-        else updateGroupItem(state,groupId, price, quantity)
+        if (state.isAddMode) addGroupItem(state, groupId, price, quantity, QuantityTypeEnum.valueOf(quantityType))
+        else updateGroupItem(state, groupId, price, quantity, QuantityTypeEnum.valueOf(quantityType))
     }
 
-    private fun addGroupItem(state: GroupItemListUiState, groupId : String,  price: Double, quantity: Double, itemQuantityType : QuantityTypeEnum = QuantityTypeEnum.OTHER) {
+    private fun addGroupItem(state: GroupItemListUiState, groupId: String, price: Double, quantity: Double, itemQuantityType: QuantityTypeEnum = QuantityTypeEnum.OTHER) {
         viewModelScope.launch {
             _uiState.update { it.copy(isFormSubmitting = true, formError = null) }
             groupItemRepository.createGroupItem(
                 groupId = groupId,
-                name        = state.formName.trim(),
+                name = state.formName.trim(),
                 description = state.formDescription.trim().ifBlank { null },
-                price       = price,
-                quantity    = quantity,
+                price = price,
+                quantity = quantity,
                 itemQuantityType = itemQuantityType
             ).onSuccess { newGroupItem ->
-                _uiState.update {groupItemListUiState ->
-                    groupItemListUiState.copy(
-                    isFormSubmitting = false,
-                    groupItems            = listOf(newGroupItem) + groupItemListUiState.groupItems
-                )}
+                _uiState.update { currentState ->
+                    val newItems = listOf(newGroupItem) + currentState.groupItems
+                    currentState.withUpdatedItems(newItems).copy(isFormSubmitting = false)
+                }
                 isModelClose()
             }.onFailure { e ->
                 _uiState.update { it.copy(isFormSubmitting = false, formError = e.localizedMessage ?: "Failed to add item.") }
             }
-
         }
     }
 
-    private fun updateGroupItem(state: GroupItemListUiState, groupId : String, price: Double, quantity: Double, itemQuantityType : QuantityTypeEnum = QuantityTypeEnum.OTHER) {
+    private fun updateGroupItem(state: GroupItemListUiState, groupId: String, price: Double, quantity: Double, itemQuantityType: QuantityTypeEnum = QuantityTypeEnum.OTHER) {
         val editingId = state.editingGroupItem?.itemId ?: return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isFormSubmitting = true, formError = null) }
             groupItemRepository.updateGroupItem(
-                groupId      = groupId,
+                groupId = groupId,
                 groupItemId = editingId,
-                name        = state.formName.trim(),
+                name = state.formName.trim(),
                 description = state.formDescription.trim().ifBlank { null },
-                price       = price,
-                quantity    = quantity,
+                price = price,
+                quantity = quantity,
                 itemQuantityType = itemQuantityType
             ).onSuccess { updatedGroupItem ->
-                _uiState.update {groupItemListUiState ->
-                    groupItemListUiState.copy(
-                    isFormSubmitting = false,
-                    groupItems  = groupItemListUiState.groupItems.map { groupItem ->
+                _uiState.update { currentState ->
+                    val newItems = currentState.groupItems.map { groupItem ->
                         if (groupItem.itemId == editingId) updatedGroupItem else groupItem
-                    },
-                )}
+                    }
+                    currentState.withUpdatedItems(newItems).copy(isFormSubmitting = false)
+                }
                 isModelClose()
             }.onFailure { e ->
                 _uiState.update { it.copy(isFormSubmitting = false, formError = e.localizedMessage ?: "Update failed.") }
             }
         }
     }
-//
-//
-//    /**
-//     * Optimistically flips [item.isBuy] in the local list, then fires the PATCH.
-//     * On failure the local flag is reverted — same strategy as delete.
-//     */
-    fun toggleIsBuy(itemId : String , currentIsBuy : Boolean) {
 
-        val newValue = !currentIsBuy
+    fun toggleIsBuy(itemId: String, currentIsBuy: Boolean) {
+        val newIsBuyValue = !currentIsBuy
 
+        // 1. Optimistic local update
         _uiState.update { state ->
-            state.copy(groupItems = state.groupItems.map {
-                if (it.itemId == itemId) it.copy(isBuy = newValue) else it
-            })
+            val newItems = state.groupItems.map {
+                if (it.itemId == itemId) it.copy(isBuy = newIsBuyValue) else it
+            }
+            state.withUpdatedItems(newItems)
         }
-        // 2. API call — send CURRENT value; backend flips it server-side
+
+        // 2. API call
         viewModelScope.launch {
-            groupItemRepository.updateIsBuy(itemId, newValue)
+            groupItemRepository.updateGroupItemIsBuy(groupId = groupId, groupItemId = itemId, isBuy = newIsBuyValue)
                 .onFailure { e ->
-                    // 3. Revert on failure
+                    // 3. Revert on failure (FIXED: Reverting to `currentIsBuy`, not `newIsBuyValue`)
                     val is401 = e is HttpException && e.code() == 401
                     _uiState.update { state ->
-                        state.copy(
-                            groupItems          = state.groupItems.map {
-                                if (it.itemId == itemId) it.copy(isBuy = newValue) else it
-                            },
-                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Failed to update.",
-                            sessionExpired  = is401
+                        val revertedItems = state.groupItems.map {
+                            if (it.itemId == itemId) it.copy(isBuy = currentIsBuy) else it
+                        }
+                        state.withUpdatedItems(revertedItems).copy(
+                            error = if (is401) "Session expired." else e.localizedMessage ?: "Failed to update.",
+                            sessionExpired = is401
                         )
                     }
                 }
         }
     }
 
-
-    fun requestDelete(deleteItem : GroupItem) {
+    fun requestDelete(deleteItem: GroupItem) {
         _uiState.update { it.copy(showDeleteDialog = true, pendingDeleteItem = deleteItem) }
     }
 
@@ -298,34 +383,29 @@ class GroupItemListViewModel @Inject constructor(
 
     fun confirmDelete() {
         val deletedItem = _uiState.value.pendingDeleteItem ?: return
-        // Close dialogs immediately — optimistic removal
+
+        // Optimistic removal
         _uiState.update { state ->
-            state.copy(
+            val newItems = state.groupItems.filterNot { it.itemId == deletedItem.itemId }
+            state.withUpdatedItems(newItems).copy(
                 showDeleteDialog = false,
-                pendingDeleteItem = null,
-                groupItems        = state.groupItems.filterNot {groupItem ->
-                    groupItem.itemId  == deletedItem.itemId
-                }
+                pendingDeleteItem = null
             )
         }
+
         viewModelScope.launch {
-            groupItemRepository.deleteGroupItem(
-                groupId = groupId,
-                groupItemId = deletedItem.itemId
-            )
+            groupItemRepository.deleteGroupItem(groupId = groupId, groupItemId = deletedItem.itemId)
                 .onFailure { e ->
                     // Restore item on failure
                     val is401 = e is HttpException && e.code() == 401
                     _uiState.update { state ->
-                        state.copy(
-                            groupItems     = (state.groupItems  + deletedItem).sortedBy { it.itemName },
-                            error          = if (is401) "Session expired." else e.localizedMessage ?: "Delete failed.",
-                            sessionExpired  = is401
+                        val revertedItems = (state.groupItems + deletedItem).sortedBy { it.itemName }
+                        state.withUpdatedItems(revertedItems).copy(
+                            error = if (is401) "Session expired." else e.localizedMessage ?: "Delete failed.",
+                            sessionExpired = is401
                         )
                     }
                 }
         }
     }
-
-
 }
