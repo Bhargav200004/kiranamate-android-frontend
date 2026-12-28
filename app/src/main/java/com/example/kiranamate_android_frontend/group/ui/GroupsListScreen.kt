@@ -27,6 +27,7 @@ fun GroupsListScreen(
     groupUiState: GroupListUiState,
     groupListViewModel : GroupListViewModel,
     onGroupClick: (groupId : String , groupName : String ) -> Unit,
+    onGroupDeleteClick : (groupId : String) -> Unit,
     onRefreshGroups: () -> Unit
 ) {
     Surface(
@@ -53,7 +54,11 @@ fun GroupsListScreen(
             }
 
             items(groupUiState.groups) { group ->
-                TeamCard(group = group, onGroupClick = onGroupClick)
+                TeamCard(
+                    group = group,
+                    onGroupClick = onGroupClick,
+                    onGroupDeleteClick = onGroupDeleteClick
+                )
                 Spacer(modifier = Modifier.height(16.dp))
                 HorizontalDivider(color = Color(0xFFF0F0F0), thickness = 1.dp)
                 Spacer(modifier = Modifier.height(16.dp))

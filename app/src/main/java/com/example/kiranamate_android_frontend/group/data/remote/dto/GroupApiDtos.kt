@@ -24,3 +24,8 @@ data class GroupAddResponse(
     @SerializedName("message") val message : String,
     @SerializedName("user_enroll_pool") val groupEnroll : GroupDto
 )
+
+data class DeleteGroupResponse(
+    @SerializedName("message") val message : String,
+    @SerializedName("pool_id") val groupId : String
+)

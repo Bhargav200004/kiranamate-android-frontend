@@ -16,9 +16,12 @@ class ItemRepositoryImpl @Inject constructor(
     private val api: ItemApi
 ) : ItemRepository {
 
-    override suspend fun getItems(): Result<List<Item>> =
+    override suspend fun getItems(limit : Int, offset: Int): Result<Pair<List<Item> , Boolean>> =
         withContext(Dispatchers.IO) {
-            runCatching { api.getItems().items.map { it.toDomain() } }
+            runCatching {
+                val apiResponse = api.getItems(limit = limit , offset = offset)
+                Pair(apiResponse.items.map { it.toDomain() } , apiResponse.hasMore)
+            }
         }
 
     override suspend fun createItem(

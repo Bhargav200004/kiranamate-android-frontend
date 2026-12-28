@@ -31,6 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -197,45 +200,55 @@ fun GroupItemListScreen(
     groupItemListViewModel: GroupItemListViewModel
 ) {
 
-    Box(modifier = Modifier.fillMaxSize().padding(bottom = 55.dp)) {
-        if (groupItemListUiState.groupItems.isEmpty()){
-            EmptyListPlaceholder()
-        }else{
-            GroupItemList(
-                groupedItems = groupItemListUiState.groupedItems,
-                groupItemListUiState = groupItemListUiState,
+    var isModalAnimating by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        Box(modifier = Modifier
+            .fillMaxSize()
+            ) {
+            if (groupItemListUiState.groupItems.isEmpty()){
+                EmptyListPlaceholder()
+            }else{
+                GroupItemList(
+                    groupedGroupItems = groupItemListUiState.groupedGroupItems,
+                    groupItemListUiState = groupItemListUiState,
+                    groupItemListViewModel = groupItemListViewModel
+                )
+            }
+
+
+            GroupZigZagModalAnimation(
+                isOpen = groupItemListUiState.isModalOpen,
+                onClose = { groupItemListViewModel.isModelClose() },
+                onClearModelData = { groupItemListViewModel.cleanForm()},
+                groupItemListUiState   = groupItemListUiState,
+                onAnimatingChange = { isModalAnimating = it } ,
                 groupItemListViewModel = groupItemListViewModel
             )
-        }
-
-
-        GroupZigZagModalAnimation(
-            isOpen = groupItemListUiState.isModalOpen,
-            onClose = { groupItemListViewModel.isModelClose() },
-            onClearModelData = { groupItemListViewModel.cleanForm()},
-            groupItemListUiState   = groupItemListUiState,
-            groupItemListViewModel = groupItemListViewModel
-        )
 
 //         3. Initial FAB
-        AnimatedVisibility(
-            visible = !groupItemListUiState.isModalOpen,
-            modifier = Modifier
-                .navigationBarsPadding()
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp)
-        ) {
-            FloatingActionButton(
-                onClick = { groupItemListViewModel.isModelOpen() },
-                elevation = FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 8.dp,
-                    pressedElevation = 12.dp
-                )
+            AnimatedVisibility(
+                visible = !groupItemListUiState.isModalOpen && !isModalAnimating,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp , bottom = 81.dp)
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
+                FloatingActionButton(
+                    onClick = { groupItemListViewModel.isModelOpen() },
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 8.dp,
+                        pressedElevation = 12.dp
+                    )
+                ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
+                }
             }
         }
     }
+
+
 }
 
 

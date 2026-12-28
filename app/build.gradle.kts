@@ -107,22 +107,23 @@ dependencies {
 
     implementation(libs.lottie.compose)
 
-    implementation(platform("com.google.firebase:firebase-bom:35.0.0")) // Or the latest version
+    implementation(platform(libs.firebase.bom)) // Or the latest version
 
     // 2. Add the dependency for Firebase Cloud Messaging
     // When using the BoM, you don't specify versions in Firebase library dependencies
-    implementation("com.google.firebase:firebase-messaging")
+    implementation(libs.firebase.messaging)
 
-    implementation("com.google.firebase:firebase-installations")
+    implementation(libs.firebase.installations)
 
     // 3. You need the kotlinx-coroutines-play-services dependency
     // to use the .await() function on Firebase Tasks
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    implementation(libs.kotlinx.coroutines.play.services)
 
-    implementation("com.google.firebase:firebase-analytics")
+    implementation(libs.firebase.analytics)
 
     // Testing
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

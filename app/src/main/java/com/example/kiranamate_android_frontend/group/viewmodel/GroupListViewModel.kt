@@ -30,7 +30,7 @@ data class GroupListUiState(
     val isError : Boolean = false,
     val errorText : String = "",
 
-
+    val showDeleteDialog : Boolean = false,
     val showCreateDialog : Boolean = false,
     val showJoinDialog : Boolean = false
 )
@@ -178,10 +178,58 @@ class GroupListViewModel @Inject constructor(
         }
     }
 
+    fun onDeleteGroup(groupId : String) {
+        viewModelScope.launch {
+            groupRepository.deleteGroup(groupId = groupId).onSuccess { groupId ->
+                _uiState.update { groupListUiState ->
+                    groupListUiState.copy(groups = groupListUiState.groups.filterNot{
+                        it.groupId == groupId
+                    } ,
+                        showDeleteDialog = false)
+                }
+
+            }
+                .onFailure { e->
+                    when (e) {
+                        is HttpException if e.code() == 401 -> {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = "Session expired.",
+                                    sessionExpired = true
+                                )
+                            }
+                            return@launch
+                        }
+                    is HttpException if e.code() == 404 -> {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isError = true,
+                                errorText = "Group is not found."
+                            )
+                        }
+                    }
+                }
+                }
+
+        }
+    }
+
+    fun onDeleteDialogCancel() {
+        _uiState.update { it.copy(showDeleteDialog = false) }
+    }
+
+    fun onShowDeleteDialog() {
+        _uiState.update { it.copy(showDeleteDialog = true) }
+    }
+
     fun onCreateNameChange(groupName : String) {_uiState.update { it.copy(groupName = groupName) }}
     fun onAddInviteCodeChange(inviteCode : String) {_uiState.update { it.copy(inviteCode = inviteCode) }}
 
     fun onSessionExpiredHandled() { _uiState.update { it.copy(sessionExpired = false) } }
+
+
 
     fun onShowCreateDialogClick(currentStatusOfShowDialog : Boolean) { _uiState.update { it.copy(
         showCreateDialog = !currentStatusOfShowDialog,

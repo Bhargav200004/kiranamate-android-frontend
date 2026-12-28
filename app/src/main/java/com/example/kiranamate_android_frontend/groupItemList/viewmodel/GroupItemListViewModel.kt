@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem
 import com.example.kiranamate_android_frontend.groupItemList.repository.GroupItemRepository
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
-import com.example.kiranamate_android_frontend.item.model.Item
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -33,7 +32,7 @@ data class GroupItemListUiState(
     val currentOffset: Int = 0,
 
     val groupItems: List<GroupItem>   = emptyList(),
-    val groupedItems: Map<String, List<GroupItem>> = emptyMap(),
+    val groupedGroupItems: Map<String, List<GroupItem>> = emptyMap(),
     val error: String?      = null,
     val sessionExpired: Boolean = false,
 
@@ -97,7 +96,7 @@ class GroupItemListViewModel @Inject constructor(
         observeActiveFCMUpdates(currentGroupId = groupId)
     }
 
-    fun loadMoreItems() {
+    fun loadMoreGroupItems() {
         if (!_uiState.value.isLoadingMore && _uiState.value.hasMore){
             loadGroupItems(groupId = groupId, isRefresh = false)
         }
@@ -111,7 +110,7 @@ class GroupItemListViewModel @Inject constructor(
     /**
      * Helper extension to automatically sync, sort, and group the list.
      */
-    private fun GroupItemListUiState.withUpdatedItems(newItems: List<GroupItem>): GroupItemListUiState {
+    private fun GroupItemListUiState.withUpdatedGroupItems(newItems: List<GroupItem>): GroupItemListUiState {
         // 1. Sort purely by time first.
         // This guarantees the Date Headers (Today, Yesterday) stay in perfect top-to-bottom order.
         val purelyTimeSorted = newItems.sortedByDescending { it.createdAt }
@@ -130,7 +129,7 @@ class GroupItemListViewModel @Inject constructor(
 
         return this.copy(
             groupItems = purelyTimeSorted, // The raw list stays strictly chronological
-            groupedItems = properlySortedGroups // The UI map gets the internal sorting
+            groupedGroupItems = properlySortedGroups // The UI map gets the internal sorting
         )
     }
 
@@ -151,17 +150,17 @@ class GroupItemListViewModel @Inject constructor(
                 limit = PAGE_LIMIT,
                 offset = offsetToFetch
             )
-                .onSuccess { (fetchedItems, hasMore) ->
+                .onSuccess { (fetchedGroupItems, hasMore) ->
                     _uiState.update { currentState ->
                         // If refreshing, replace the list. If paginating, append to the bottom.
                         val newRawList = if (isRefresh) {
-                            fetchedItems
+                            fetchedGroupItems
                         } else {
-                            (currentState.groupItems + fetchedItems).distinctBy { it.itemId }
+                            (currentState.groupItems + fetchedGroupItems).distinctBy { it.itemId }
                         }
 
                         // withUpdatedItems handles the sorting and date-grouping automatically
-                        currentState.withUpdatedItems(newRawList).copy(
+                        currentState.withUpdatedGroupItems(newRawList).copy(
                             isLoading = false,
                             isLoadingMore = false,
                             hasMore = hasMore,
@@ -192,7 +191,7 @@ class GroupItemListViewModel @Inject constructor(
                                     currentState
                                 } else {
                                     val newItems = listOf(event.item) + currentState.groupItems
-                                    currentState.withUpdatedItems(newItems)
+                                    currentState.withUpdatedGroupItems(newItems)
                                 }
                             }
                         }
@@ -203,7 +202,7 @@ class GroupItemListViewModel @Inject constructor(
                                 val newItems = currentState.groupItems.map {
                                     if (it.itemId == event.item.itemId) event.item else it
                                 }
-                                currentState.withUpdatedItems(newItems)
+                                currentState.withUpdatedGroupItems(newItems)
                             }
                         }
                     }
@@ -211,7 +210,7 @@ class GroupItemListViewModel @Inject constructor(
                         if (event.groupId == currentGroupId) {
                             _uiState.update { currentState ->
                                 val newItems = currentState.groupItems.filterNot { it.itemId == event.itemId }
-                                currentState.withUpdatedItems(newItems)
+                                currentState.withUpdatedGroupItems(newItems)
                             }
                         }
                     }
@@ -221,7 +220,7 @@ class GroupItemListViewModel @Inject constructor(
                                 val newItems = currentState.groupItems.map {
                                     if (it.itemId == event.itemId) it.copy(isBuy = event.isBuy) else it
                                 }
-                                currentState.withUpdatedItems(newItems)
+                                currentState.withUpdatedGroupItems(newItems)
                             }
                         }
                     }
@@ -307,7 +306,7 @@ class GroupItemListViewModel @Inject constructor(
             ).onSuccess { newGroupItem ->
                 _uiState.update { currentState ->
                     val newItems = listOf(newGroupItem) + currentState.groupItems
-                    currentState.withUpdatedItems(newItems).copy(isFormSubmitting = false)
+                    currentState.withUpdatedGroupItems(newItems).copy(isFormSubmitting = false)
                 }
                 isModelClose()
             }.onFailure { e ->
@@ -334,7 +333,7 @@ class GroupItemListViewModel @Inject constructor(
                     val newItems = currentState.groupItems.map { groupItem ->
                         if (groupItem.itemId == editingId) updatedGroupItem else groupItem
                     }
-                    currentState.withUpdatedItems(newItems).copy(isFormSubmitting = false)
+                    currentState.withUpdatedGroupItems(newItems).copy(isFormSubmitting = false)
                 }
                 isModelClose()
             }.onFailure { e ->
@@ -351,7 +350,7 @@ class GroupItemListViewModel @Inject constructor(
             val newItems = state.groupItems.map {
                 if (it.itemId == itemId) it.copy(isBuy = newIsBuyValue) else it
             }
-            state.withUpdatedItems(newItems)
+            state.withUpdatedGroupItems(newItems)
         }
 
         // 2. API call
@@ -364,7 +363,7 @@ class GroupItemListViewModel @Inject constructor(
                         val revertedItems = state.groupItems.map {
                             if (it.itemId == itemId) it.copy(isBuy = currentIsBuy) else it
                         }
-                        state.withUpdatedItems(revertedItems).copy(
+                        state.withUpdatedGroupItems(revertedItems).copy(
                             error = if (is401) "Session expired." else e.localizedMessage ?: "Failed to update.",
                             sessionExpired = is401
                         )
@@ -387,7 +386,7 @@ class GroupItemListViewModel @Inject constructor(
         // Optimistic removal
         _uiState.update { state ->
             val newItems = state.groupItems.filterNot { it.itemId == deletedItem.itemId }
-            state.withUpdatedItems(newItems).copy(
+            state.withUpdatedGroupItems(newItems).copy(
                 showDeleteDialog = false,
                 pendingDeleteItem = null
             )
@@ -400,7 +399,7 @@ class GroupItemListViewModel @Inject constructor(
                     val is401 = e is HttpException && e.code() == 401
                     _uiState.update { state ->
                         val revertedItems = (state.groupItems + deletedItem).sortedBy { it.itemName }
-                        state.withUpdatedItems(revertedItems).copy(
+                        state.withUpdatedGroupItems(revertedItems).copy(
                             error = if (is401) "Session expired." else e.localizedMessage ?: "Delete failed.",
                             sessionExpired = is401
                         )

@@ -4,7 +4,7 @@ import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityType
 import com.example.kiranamate_android_frontend.item.model.Item
 
 interface ItemRepository {
-    suspend fun getItems(): Result<List<Item>>
+    suspend fun getItems(limit: Int = 20, offset: Int = 0): Result<Pair<List<Item> , Boolean>>
     suspend fun createItem(
         name: String,
         description: String?,

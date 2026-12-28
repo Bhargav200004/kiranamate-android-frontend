@@ -32,4 +32,10 @@ class GroupRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun deleteGroup(groupId: String): Result<String> {
+        return withContext(Dispatchers.IO){
+            runCatching { api.deleteUserGroup(groupId = groupId).groupId }
+        }
+    }
+
 }

@@ -50,33 +50,43 @@ fun PersonalItemScreen(
     itemListUiState: ItemListUiState,
     itemListViewModel: ItemListViewModel
 ) {
+    var isModalAnimating by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize().padding(bottom = 55.dp)) {
-        if (itemListUiState.items.isEmpty()){
-            EmptyListPlaceholder()
-        }else{
-            ItemList(
-                itemList = itemListUiState.items,
-                itemListViewModel = itemListViewModel
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 55.dp)
+        ) {
+            if (itemListUiState.items.isEmpty()) {
+                EmptyListPlaceholder()
+            } else {
+                ItemList(
+                    groupedItems = itemListUiState.groupedItem,
+                    itemListViewModel = itemListViewModel,
+                    itemListUiState = itemListUiState
+                )
+            }
         }
 
-
+        // 2. Modal always has full height, so it won't jump when closing
         ZigZagModalAnimation(
             isOpen = itemListUiState.isModalOpen,
             onClose = { itemListViewModel.isModelClose() },
-            onClearModelData = { itemListViewModel.cleanForm()},
-            itemListUiState   = itemListUiState,
+            onClearModelData = { itemListViewModel.cleanForm() },
+            onAnimatingChange = { isModalAnimating = it },
+            itemListUiState = itemListUiState,
             itemListViewModel = itemListViewModel
         )
 
-        // 3. Initial FAB
+        // 3. Keep FAB hidden until both isModalOpen and the closing animation are done
         AnimatedVisibility(
-            visible = !itemListUiState.isModalOpen,
+            visible = !itemListUiState.isModalOpen && !isModalAnimating,
             modifier = Modifier
                 .navigationBarsPadding()
                 .align(Alignment.BottomEnd)
-                .padding(end = 16.dp , bottom = 26.dp)
+                .padding(end = 16.dp, bottom = 81.dp) // 55.dp + 26.dp
         ) {
             FloatingActionButton(
                 onClick = { itemListViewModel.isModelOpen() },
@@ -94,140 +104,104 @@ fun PersonalItemScreen(
 @Composable
 fun ZigZagModalAnimation(
     isOpen: Boolean,
-    itemListUiState : ItemListUiState,
-    itemListViewModel : ItemListViewModel,
-    onClearModelData : () -> Unit,
+    itemListUiState: ItemListUiState,
+    itemListViewModel: ItemListViewModel,
+    onClearModelData: () -> Unit,
+    onAnimatingChange: (Boolean) -> Unit,
     onClose: () -> Unit
-)
-{
-
-    val context = LocalContext.current
-
-    val soundPool = remember {
-        val audioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-
-        SoundPool.Builder()
-            .setMaxStreams(1)
-            .setAudioAttributes(audioAttributes)
-            .build()
-    }
-
-    val rollingSoundId = remember {
-        soundPool.load(context, R.raw.cart_rolling_sound, 1)
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            soundPool.release()
-        }
-    }
-
+) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val maxWidthPx = maxWidth.value
-        val maxHeightPx = maxHeight.value
+        val maxWidthDp = maxWidth.value
+        val maxHeightDp = maxHeight.value
 
         val modalTopMargin = 16f
         val modalBottomMargin = 16f
         val modalWidth = maxWidth - 32.dp
+        val maxModalHeight = max(0f, maxHeightDp - modalTopMargin - modalBottomMargin)
 
-        val cartSize = 58f // Full size of the cart icon
+        val cartSize = 58f
         val cartRadius = cartSize / 2f
-        val startX = maxWidthPx - 16f - cartRadius
+        val startX = maxWidthDp - 16f - cartRadius
         val endX = 16f + cartRadius
 
         val cartX = remember { Animatable(0f) }
-        val cartY = remember { Animatable(0f) }
+        // Normalized 0f..1f progress instead of a fixed Y target
+        val revealProgress = remember { Animatable(0f) }
         var isFacingLeft by remember { mutableStateOf(true) }
         var isRevealing by remember { mutableStateOf(false) }
         var isContentReady by remember { mutableStateOf(false) }
 
         LaunchedEffect(isOpen) {
             if (isOpen) {
+                onAnimatingChange(true)
                 isContentReady = false
                 isRevealing = false
 
                 isFacingLeft = false
-                cartX.snapTo(maxWidthPx - 40f)
-                cartY.snapTo(maxHeightPx - 40f)
-                cartX.animateTo(maxWidthPx + 100f, tween(300))
+                cartX.snapTo(maxWidthDp - 40f)
+                revealProgress.snapTo(1f) // Start cart near bottom for the exit slide
+                cartX.animateTo(maxWidthDp + 100f, tween(300))
 
                 cartX.snapTo(startX)
-                cartY.snapTo(modalTopMargin)
+                revealProgress.snapTo(0f)
                 isFacingLeft = true
                 isRevealing = true
 
-                val streamId = soundPool.play(rollingSoundId, 1f, 1f, 1, -1, 1f)
-
-                val finalY = maxHeightPx - modalBottomMargin
+                // Animate progress 0f -> 1f instead of a stale maxHeightPx
                 launch {
-                    cartY.animateTo(finalY, tween(2400, easing = LinearEasing))
+                    revealProgress.animateTo(1f, tween(2400, easing = LinearEasing))
                 }
 
                 cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
-
                 isFacingLeft = false
                 cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
-
                 isFacingLeft = true
                 cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
-
                 isFacingLeft = false
                 cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
 
-                soundPool.stop(streamId)
-
                 isContentReady = true
-
             } else {
                 if (isRevealing) {
                     isContentReady = false
 
-                    val streamId = soundPool.play(rollingSoundId, 1f, 1f, 1, -1, 1f)
-
                     launch {
-                        cartY.animateTo(modalTopMargin, tween(2400, easing = LinearEasing))
+                        revealProgress.animateTo(0f, tween(2400, easing = LinearEasing))
                     }
 
                     isFacingLeft = true
                     cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
-
                     isFacingLeft = false
                     cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
-
                     isFacingLeft = true
                     cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
-
                     isFacingLeft = false
                     cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
-
-                    soundPool.stop(streamId)
 
                     isRevealing = false
 
-                    cartX.snapTo(maxWidthPx + 100f)
-                    cartY.snapTo(maxHeightPx - 40f)
+                    cartX.snapTo(maxWidthDp + 100f)
+                    revealProgress.snapTo(1f)
 
                     isFacingLeft = true
-                    cartX.animateTo(maxWidthPx - 40f, tween(300))
+                    cartX.animateTo(maxWidthDp - 40f, tween(300))
                     onClearModelData()
+                    onAnimatingChange(false)
                 }
             }
         }
 
         if (isRevealing) {
-            val currentHeight = max(0f, cartY.value - modalTopMargin).dp
+            // Always stays in sync with the live maxHeight
+            val currentHeight = (maxModalHeight * revealProgress.value).dp
 
             Box(
                 modifier = Modifier
-                    .padding(top = 16.dp)
+                    .padding(top = modalTopMargin.dp)
                     .align(Alignment.TopCenter)
                     .width(modalWidth)
                     .height(currentHeight)
                     .clip(RoundedCornerShape(16.dp))
-
             ) {
                 AddAndUpdateItemForm(
                     uiState = itemListUiState,
@@ -237,9 +211,9 @@ fun ZigZagModalAnimation(
             }
         }
 
+        if ((isOpen && !isContentReady) || (!isOpen && isRevealing)) {
+            val currentCartY = modalTopMargin + (maxModalHeight * revealProgress.value)
 
-
-        if (isOpen && !isContentReady || (!isOpen && isRevealing)) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_cart_logo),
                 contentDescription = "Cart",
@@ -247,7 +221,7 @@ fun ZigZagModalAnimation(
                 modifier = Modifier
                     .graphicsLayer {
                         translationX = (cartX.value - cartRadius).dp.toPx()
-                        translationY = (cartY.value - cartSize).dp.toPx()
+                        translationY = (currentCartY - cartSize).dp.toPx()
 
                         scaleX = if (isFacingLeft) -1f else 1f
                         rotationZ = if (isFacingLeft) 15f else -15f
@@ -257,3 +231,142 @@ fun ZigZagModalAnimation(
         }
     }
 }
+
+//@Composable
+//fun ZigZagModalAnimation(
+//    isOpen: Boolean,
+//    itemListUiState : ItemListUiState,
+//    itemListViewModel : ItemListViewModel,
+//    onClearModelData : () -> Unit,
+//    onClose: () -> Unit
+//)
+//{
+//
+//    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+//        val maxWidthPx = maxWidth.value
+//        val maxHeightPx = maxHeight.value
+//
+//        val modalTopMargin = 16f
+//        val modalBottomMargin = 16f
+//        val modalWidth = maxWidth - 32.dp
+//
+//        val cartSize = 58f // Full size of the cart icon
+//        val cartRadius = cartSize / 2f
+//        val startX = maxWidthPx - 16f - cartRadius
+//        val endX = 16f + cartRadius
+//
+//        val cartX = remember { Animatable(0f) }
+//        val cartY = remember { Animatable(0f) }
+//        var isFacingLeft by remember { mutableStateOf(true) }
+//        var isRevealing by remember { mutableStateOf(false) }
+//        var isContentReady by remember { mutableStateOf(false) }
+//
+//        LaunchedEffect(isOpen) {
+//            if (isOpen) {
+//                isContentReady = false
+//                isRevealing = false
+//
+//                isFacingLeft = false
+//                cartX.snapTo(maxWidthPx - 40f)
+//                cartY.snapTo(maxHeightPx - 40f)
+//                cartX.animateTo(maxWidthPx + 100f, tween(300))
+//
+//                cartX.snapTo(startX)
+//                cartY.snapTo(modalTopMargin)
+//                isFacingLeft = true
+//                isRevealing = true
+//
+//
+//                val finalY = maxHeightPx - modalBottomMargin
+//                launch {
+//                    cartY.animateTo(finalY, tween(2400, easing = LinearEasing))
+//                }
+//
+//                cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+//
+//                isFacingLeft = false
+//                cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+//
+//                isFacingLeft = true
+//                cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+//
+//                isFacingLeft = false
+//                cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+//
+//
+//                isContentReady = true
+//
+//            } else {
+//                if (isRevealing) {
+//                    isContentReady = false
+//
+//
+//                    launch {
+//                        cartY.animateTo(modalTopMargin, tween(2400, easing = LinearEasing))
+//                    }
+//
+//                    isFacingLeft = true
+//                    cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+//
+//                    isFacingLeft = false
+//                    cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+//
+//                    isFacingLeft = true
+//                    cartX.animateTo(endX, tween(600, easing = EaseInOutSine))
+//
+//                    isFacingLeft = false
+//                    cartX.animateTo(startX, tween(600, easing = EaseInOutSine))
+//
+//
+//                    isRevealing = false
+//
+//                    cartX.snapTo(maxWidthPx + 100f)
+//                    cartY.snapTo(maxHeightPx - 40f)
+//
+//                    isFacingLeft = true
+//                    cartX.animateTo(maxWidthPx - 40f, tween(300))
+//                    onClearModelData()
+//                }
+//            }
+//        }
+//
+//        if (isRevealing) {
+//            val currentHeight = max(0f, cartY.value - modalTopMargin).dp
+//
+//            Box(
+//                modifier = Modifier
+//                    .padding(top = 16.dp)
+//                    .align(Alignment.TopCenter)
+//                    .width(modalWidth)
+//                    .height(currentHeight)
+//                    .clip(RoundedCornerShape(16.dp))
+//
+//            ) {
+//                AddAndUpdateItemForm(
+//                    uiState = itemListUiState,
+//                    viewModel = itemListViewModel,
+//                    onClose = onClose
+//                )
+//            }
+//        }
+//
+//
+//
+//        if (isOpen && !isContentReady || (!isOpen && isRevealing)) {
+//            Icon(
+//                painter = painterResource(id = R.drawable.ic_cart_logo),
+//                contentDescription = "Cart",
+//                tint = Color.Unspecified,
+//                modifier = Modifier
+//                    .graphicsLayer {
+//                        translationX = (cartX.value - cartRadius).dp.toPx()
+//                        translationY = (cartY.value - cartSize).dp.toPx()
+//
+//                        scaleX = if (isFacingLeft) -1f else 1f
+//                        rotationZ = if (isFacingLeft) 15f else -15f
+//                    }
+//                    .size(cartSize.dp)
+//            )
+//        }
+//    }
+//}

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.kiranamate_android_frontend.group.model.Group
 
 @Composable
-fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String ) -> Unit) {
+fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String) -> Unit , onGroupDeleteClick : (groupId : String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -69,7 +69,9 @@ fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = Color.Red
                         ),
-                        onClick = {}
+                        onClick = {
+                            onGroupDeleteClick(group.groupId)
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,

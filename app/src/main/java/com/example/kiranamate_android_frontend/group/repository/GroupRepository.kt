@@ -10,4 +10,6 @@ interface GroupRepository{
     suspend fun createGroup(createGroupRequest : CreateGroupRequest) : Result<Group>
 
     suspend fun addGroup(addGroupRequest: AddGroupRequest) : Result<Group>
+
+    suspend fun deleteGroup(groupId : String) : Result<String>
 }

@@ -61,7 +61,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,7 +124,8 @@ fun HomeScreen(
     val itemListUiState by itemListViewModel.uiState.collectAsStateWithLifecycle()
     val groupListUiState by groupListViewModel.uiState.collectAsStateWithLifecycle()
 
-    var selectedTab by remember { mutableIntStateOf(1) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var deleteGroupId by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(homeAuthState.navigateToAuth) {
         if (homeAuthState.navigateToAuth) {
@@ -202,6 +205,81 @@ fun HomeScreen(
                 // Low-emphasis text button for the safe cancel action
                 TextButton(
                     onClick = itemListViewModel::cancelDelete,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                ) {
+                    Text(
+                        text = "Cancel",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        )
+    }
+
+
+    if (groupListUiState.showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = groupListViewModel::onDeleteDialogCancel,
+            shape = RoundedCornerShape(24.dp), // Smooth, modern corners
+            containerColor = MaterialTheme.colorScheme.surface,
+            icon = {
+                // Circular background for the error icon to make it pop
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = "Delete icon",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = "Remove Group?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    text = "\"${groupListUiState.groupName + "This Group"}\" will be permanently removed.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                // High-emphasis filled button for the primary destructive action
+                Button(
+                    onClick = {groupListViewModel.onDeleteGroup(groupId = deleteGroupId)},
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "Remove",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                // Low-emphasis text button for the safe cancel action
+                TextButton(
+                    onClick = groupListViewModel::onDeleteDialogCancel,
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -309,6 +387,11 @@ fun HomeScreen(
                                     groupListViewModel = groupListViewModel,
                                     onGroupClick = { groupId , groupName ->
                                         onNavigateToGroupDetails(groupId, groupName)
+                                    },
+                                    onGroupDeleteClick = {groupId ->
+                                        deleteGroupId = groupId
+                                        groupListViewModel.onShowDeleteDialog()
+//
                                     },
                                     onRefreshGroups = {
 //                                        groupListViewModel.loadGroups()

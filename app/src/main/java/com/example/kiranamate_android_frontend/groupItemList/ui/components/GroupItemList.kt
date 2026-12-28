@@ -30,7 +30,7 @@ import com.example.kiranamate_android_frontend.groupItemList.viewmodel.GroupItem
 
 @Composable
 fun GroupItemList(
-    groupedItems: Map<String, List<GroupItem>>,
+    groupedGroupItems: Map<String, List<GroupItem>>,
     groupItemListUiState: GroupItemListUiState,
     groupItemListViewModel: GroupItemListViewModel
 ) {
@@ -47,7 +47,7 @@ fun GroupItemList(
 
     LaunchedEffect(shouldLoadMore.value) {
         if (shouldLoadMore.value && groupItemListUiState.hasMore && !groupItemListUiState.isLoadingMore) {
-            groupItemListViewModel.loadMoreItems()
+            groupItemListViewModel.loadMoreGroupItems()
         }
     }
 
@@ -60,7 +60,7 @@ fun GroupItemList(
 
 
 
-        groupedItems.forEach { (dateHeader, itemsForDate) ->
+        groupedGroupItems.forEach { (dateHeader, itemsForDate) ->
 
             stickyHeader(
                 key = dateHeader,

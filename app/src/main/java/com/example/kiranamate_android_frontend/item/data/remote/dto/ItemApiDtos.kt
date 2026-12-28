@@ -1,10 +1,13 @@
 package com.example.kiranamate_android_frontend.item.data.remote.dto
 
+import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.GroupItemDto
 import com.google.gson.annotations.SerializedName
 
 data class ItemListResponse(
     @SerializedName("items")   val items: List<ItemDto>,
-    @SerializedName("message") val message: String
+    @SerializedName("message") val message: String,
+    @SerializedName("has_more") val hasMore: Boolean,
+    @SerializedName("next_offset") val nextOffset: Int?
 )
 
 data class CreateItemRequest(
