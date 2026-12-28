@@ -5,6 +5,7 @@ import com.example.kiranamate_android_frontend.group.data.GroupApi
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.GroupItemApi
 import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.GroupItemDto
 import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
+import com.example.kiranamate_android_frontend.network.ServerStatusInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,6 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import javax.inject.Named
 import javax.inject.Singleton
 
 /** Base URL for the Kiranamate backend. Change this to your production URL before release. */
@@ -34,8 +36,17 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient =
+    @Named("baseUrl")
+    fun provideBaseUrl(): String = BASE_URL
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        serverStatusInterceptor: ServerStatusInterceptor
+    ): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(serverStatusInterceptor)                // server availability detection
             .addInterceptor(authInterceptor)                        // JWT header
             .addInterceptor(
                 HttpLoggingInterceptor().apply {

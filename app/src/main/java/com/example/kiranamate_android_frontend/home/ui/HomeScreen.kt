@@ -70,12 +70,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.home.components.HomeScreenTopBar
 import com.example.kiranamate_android_frontend.home.viewmodel.HomeViewModel
 import com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel
@@ -114,6 +116,7 @@ import java.util.Locale.getDefault
 @Composable
 fun HomeScreen(
     userName : String,
+    isServerOffline: Boolean = false,
     onNavigateToAuth: () -> Unit,
     onNavigateToGroupDetails : (groupId : String , groupName : String ) -> Unit,
     homeViewModel: HomeViewModel         = hiltViewModel(),
@@ -126,6 +129,22 @@ fun HomeScreen(
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var deleteGroupId by rememberSaveable { mutableStateOf("") }
+    var wasServerOffline by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isServerOffline) {
+        if (isServerOffline) {
+            wasServerOffline = true
+        } else if (wasServerOffline) {
+            wasServerOffline = false
+            if (itemListUiState.error != null) {
+                itemListViewModel.clearError()
+                itemListViewModel.loadItems()
+            }
+            if (groupListUiState.error != null) {
+                groupListViewModel.loadGroup()
+            }
+        }
+    }
 
     LaunchedEffect(homeAuthState.navigateToAuth) {
         if (homeAuthState.navigateToAuth) {
@@ -162,7 +181,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete icon",
+                        contentDescription = stringResource(R.string.cd_delete_icon),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(28.dp)
                     )
@@ -170,7 +189,7 @@ fun HomeScreen(
             },
             title = {
                 Text(
-                    text = "Remove item?",
+                    text = stringResource(R.string.home_delete_item_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -178,7 +197,11 @@ fun HomeScreen(
             },
             text = {
                 Text(
-                    text = "\"${itemListUiState.pendingDeleteItem?.itemName ?: "This item"}\" will be permanently removed.",
+                    text = stringResource(
+                        R.string.home_delete_item_message,
+                        itemListUiState.pendingDeleteItem?.itemName
+                            ?: stringResource(R.string.home_delete_item_default_name)
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -196,7 +219,7 @@ fun HomeScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = "Remove",
+                        text = stringResource(R.string.action_remove),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -210,7 +233,7 @@ fun HomeScreen(
                     )
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.action_cancel),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -237,7 +260,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete icon",
+                        contentDescription = stringResource(R.string.cd_delete_icon),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(28.dp)
                     )
@@ -245,7 +268,7 @@ fun HomeScreen(
             },
             title = {
                 Text(
-                    text = "Remove Group?",
+                    text = stringResource(R.string.home_delete_group_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -253,7 +276,7 @@ fun HomeScreen(
             },
             text = {
                 Text(
-                    text = "\"${groupListUiState.groupName + "This Group"}\" will be permanently removed.",
+                    text = stringResource(R.string.home_delete_group_message, groupListUiState.groupName),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -271,7 +294,7 @@ fun HomeScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = "Remove",
+                        text = stringResource(R.string.action_remove),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -285,7 +308,7 @@ fun HomeScreen(
                     )
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.action_cancel),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -425,7 +448,7 @@ private fun ErrorPlaceholder(message: String, onRetry: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = onRetry) {
-                Text("Retry", color = KiraGreen, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_retry), color = KiraGreen, fontWeight = FontWeight.SemiBold)
             }
         }
     }

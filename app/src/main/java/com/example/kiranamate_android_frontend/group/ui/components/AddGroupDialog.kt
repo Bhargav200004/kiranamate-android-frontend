@@ -20,10 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.group.viewmodel.GroupListUiState
 import com.example.kiranamate_android_frontend.group.viewmodel.GroupListViewModel
 
@@ -46,7 +48,7 @@ fun AddGroupDialog(
                         .padding(24.dp)
                 ) {
                     Text(
-                        text = "Join a Group",
+                        text = stringResource(R.string.groups_join_dialog_title),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -62,7 +64,7 @@ fun AddGroupDialog(
                                 Text(text = groupUiState.errorText)
                             }
                         },
-                        label = { Text("Invite Code") },
+                        label = { Text(stringResource(R.string.groups_invite_code_label)) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -79,7 +81,7 @@ fun AddGroupDialog(
                         TextButton(
                             onClick = { groupListViewModel.onShowAddDialogClick(groupUiState.showJoinDialog) }
                         ) {
-                            Text("Cancel", color = Color.Gray, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.action_cancel), color = Color.Gray, fontWeight = FontWeight.Bold)
                         }
 
                         Button(
@@ -89,7 +91,7 @@ fun AddGroupDialog(
                             enabled = !groupUiState.isLoading,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE9CC6E))
                         ) {
-                            Text("Join", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.action_join), color = Color.Black, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

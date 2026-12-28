@@ -1,3 +1,117 @@
 <resources>
+    <!-- App & Common -->
     <string name="app_name">Kiranamate_android_frontend</string>
+    <string name="brand_name">Kiranamate</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_create">Create</string>
+    <string name="action_join">Join</string>
+    <string name="action_close">Close</string>
+    <string name="action_add_item">Add Item</string>
+    <string name="action_update_item">Update Item</string>
+    <string name="action_edit_item">Edit Item</string>
+    <string name="action_delete_item">Delete Item</string>
+    <string name="action_back">Back</string>
+    <string name="action_sign_out">Sign Out</string>
+
+    <!-- Common Content Descriptions -->
+    <string name="cd_delete_icon">Delete icon</string>
+    <string name="cd_delete_button">Delete Button</string>
+    <string name="cd_share_button">Share Button</string>
+    <string name="cd_back_button">Back Button</string>
+    <string name="cd_dropdown">Dropdown</string>
+    <string name="cd_rupee">Rupee</string>
+    <string name="cd_price_points">Price/Points</string>
+    <string name="cd_cart">Cart</string>
+    <string name="cd_logout">Logout</string>
+    <string name="cd_active_screen">Active Screen</string>
+
+    <!-- Splash -->
+    <string name="cd_kiranamate_cart_logo">Kiranamate Cart Logo</string>
+
+    <!-- Auth -->
+    <string name="auth_brand_prefix">Kirana</string>
+    <string name="auth_brand_suffix">mate</string>
+    <string name="auth_tagline">Your neighbourhood store, delivered.</string>
+    <string name="auth_sign_in_divider">"  Sign in to continue  "</string>
+    <string name="auth_google_sign_in">Continue with Google</string>
+    <string name="auth_legal_notice">By continuing, you agree to our Terms of Service\nand Privacy Policy.</string>
+    <string name="cd_kiranamate_logo">Kiranamate logo</string>
+
+    <!-- Auth Errors -->
+    <string name="auth_error_no_internet_title">No Internet Connection</string>
+    <string name="auth_error_no_internet_subtitle">Please check your Wi-Fi or mobile data and try again.</string>
+    <string name="auth_error_server_unreachable_title">Server Unreachable</string>
+    <string name="auth_error_server_unreachable_subtitle">We couldn\'t connect to Kiranamate\'s servers. Please try again in a moment.</string>
+    <string name="auth_error_unknown_title">Something Went Wrong</string>
+
+    <!-- Welcome Dialog -->
+    <string name="welcome_default_name">there</string>
+    <string name="welcome_badge_new">NEW ACCOUNT</string>
+    <string name="welcome_badge_returning">WELCOME BACK</string>
+    <string name="welcome_title_new">Welcome, %1$s!</string>
+    <string name="welcome_title_returning">Good to see you, %1$s!</string>
+    <string name="welcome_subtitle_new">Your Kiranamate account is all set. Organize daily groceries or shop together in shared groups.</string>
+    <string name="welcome_subtitle_returning">Your personal lists and shared groups are synced and waiting for you.</string>
+    <string name="welcome_feature_personal_title">Personal Grocery Lists</string>
+    <string name="welcome_feature_personal_subtitle">Track items, quantities &amp; prices</string>
+    <string name="welcome_feature_groups_title">Real-Time Shared Groups</string>
+    <string name="welcome_feature_groups_subtitle">Collaborate with family &amp; roommates</string>
+    <string name="welcome_feature_synced_title">Everything is Synced</string>
+    <string name="welcome_feature_synced_subtitle">Pick up right where you left off</string>
+    <string name="welcome_cta_new">Start Shopping</string>
+    <string name="welcome_cta_returning">Continue to Home</string>
+
+    <!-- Server Offline Overlay -->
+    <string name="server_offline_title">Server Unavailable</string>
+    <string name="server_offline_subtitle_retrying">Current server is not available. We will be online soon. Reconnecting automatically (%1$d/%2$d)…</string>
+    <string name="server_offline_subtitle_exhausted">Current server is not available right now. We will be online soon — please try again shortly.</string>
+    <string name="cd_server_offline">Server offline</string>
+
+    <!-- Home & Bottom Bar -->
+    <string name="home_greeting">Hi, %1$s </string>
+    <string name="home_subtitle">Manage your grocery list</string>
+    <string name="home_default_user">user</string>
+    <string name="home_delete_item_title">Remove item?</string>
+    <string name="home_delete_item_message">\"%1$s\" will be permanently removed.</string>
+    <string name="home_delete_item_default_name">This item</string>
+    <string name="home_delete_group_title">Remove Group?</string>
+    <string name="home_delete_group_message">\"%1$sThis Group\" will be permanently removed.</string>
+    <string name="nav_personal">Personal</string>
+    <string name="nav_group">Group</string>
+
+    <!-- Item & Group Item Forms / Cards -->
+    <string name="form_title_add">Add Items</string>
+    <string name="form_title_edit">Edit Item</string>
+    <string name="form_label_item">Item</string>
+    <string name="form_placeholder_item">Add name of item</string>
+    <string name="form_label_description">Description</string>
+    <string name="form_placeholder_description">Short note…</string>
+    <string name="form_label_quantity">Quantity</string>
+    <string name="form_placeholder_quantity">0</string>
+    <string name="form_label_unit">Unit</string>
+    <string name="form_label_amount">Amount (per item)</string>
+    <string name="form_placeholder_amount">0.00</string>
+    <string name="item_no_price">No Price</string>
+    <string name="item_qty_format">Qty: %1$s %2$s</string>
+    <string name="item_status_purchased">Purchased</string>
+    <string name="item_status_pending">Pending Purchase</string>
+    <string name="group_item_created_by">Created By:- %1$s</string>
+    <string name="group_items_topbar_subtitle">Manage your group grocery list</string>
+
+    <!-- Groups -->
+    <string name="groups_find_title">Find Group</string>
+    <string name="groups_create_new_button">Create new group</string>
+    <string name="groups_enter_invite_code_button">Enter invite code</string>
+    <string name="groups_join_dialog_title">Join a Group</string>
+    <string name="groups_invite_code_label">Invite Code</string>
+    <string name="groups_create_dialog_title">Create New Group</string>
+    <string name="groups_group_name_label">Group Name</string>
+    <string name="groups_group_name_placeholder">e.g. Roommates</string>
+    <string name="groups_invite_code_display">Invite Code:- %1$s</string>
+    <string name="groups_share_invite_title">Share Grocery Group Invite</string>
+    <string name="groups_share_invite_message">🛒 Let\'s make grocery shopping a breeze!\n\nJoin our shared grocery list group so we can plan meals and shop together without missing a thing.\n\nUse my invite code to join: %1$s\n\nSee you there! 🍎🍞🥦</string>
 </resources>

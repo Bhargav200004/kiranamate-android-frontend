@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.groupItemList.ui.components.GroupItemList
 import com.example.kiranamate_android_frontend.groupItemList.ui.components.GroupItemScreenTopBar
 import com.example.kiranamate_android_frontend.groupItemList.ui.components.GroupZigZagModalAnimation
@@ -97,7 +99,7 @@ fun GroupDetailsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete icon",
+                        contentDescription = stringResource(R.string.cd_delete_icon),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(28.dp)
                     )
@@ -105,7 +107,7 @@ fun GroupDetailsScreen(
             },
             title = {
                 Text(
-                    text = "Remove item?",
+                    text = stringResource(R.string.home_delete_item_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -113,7 +115,11 @@ fun GroupDetailsScreen(
             },
             text = {
                 Text(
-                    text = "\"${groupItemListUiState.pendingDeleteItem?.itemName ?: "This item"}\" will be permanently removed.",
+                    text = stringResource(
+                        R.string.home_delete_item_message,
+                        groupItemListUiState.pendingDeleteItem?.itemName
+                            ?: stringResource(R.string.home_delete_item_default_name)
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -131,7 +137,7 @@ fun GroupDetailsScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        text = "Remove",
+                        text = stringResource(R.string.action_remove),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -145,7 +151,7 @@ fun GroupDetailsScreen(
                     )
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.action_cancel),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -242,7 +248,7 @@ fun GroupItemListScreen(
                         pressedElevation = 12.dp
                     )
                 ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
+                    Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.action_add_item))
                 }
             }
         }
@@ -269,7 +275,7 @@ private fun ErrorPlaceholder(message: String, onRetry: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = onRetry) {
-                Text("Retry", color = KiraGreen, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_retry), color = KiraGreen, fontWeight = FontWeight.SemiBold)
             }
         }
     }

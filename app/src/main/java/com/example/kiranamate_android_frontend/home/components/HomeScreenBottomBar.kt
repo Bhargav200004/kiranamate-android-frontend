@@ -45,10 +45,12 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 
 data class NavItem(val title: String, val icon: ImageVector)
 
@@ -59,8 +61,8 @@ fun BottomAnimatedSlidingCartBar(
     onItemSelected: (Int) -> Unit
 ) {
     val items = listOf(
-        NavItem("Personal", Icons.Default.Person),
-        NavItem("Group", Icons.Default.Groups),
+        NavItem(stringResource(R.string.nav_personal), Icons.Default.Person),
+        NavItem(stringResource(R.string.nav_group), Icons.Default.Groups),
     )
 
     BoxWithConstraints(
@@ -278,7 +280,7 @@ fun CartIndicator(icon: ImageVector, modifier: Modifier = Modifier) {
             ) { currentIcon ->
                 Icon(
                     imageVector = currentIcon,
-                    contentDescription = "Active Screen",
+                    contentDescription = stringResource(R.string.cd_active_screen),
                     modifier = Modifier.size(26.dp),
                     tint = MaterialTheme.colorScheme.surface
                 )
