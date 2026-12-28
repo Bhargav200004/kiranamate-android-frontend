@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.home.components.placeholder.EmptyListPlaceholder
@@ -95,7 +96,7 @@ fun PersonalItemScreen(
                     pressedElevation = 12.dp
                 )
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Item")
+                Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.action_add_item))
             }
         }
     }
@@ -216,7 +217,7 @@ fun ZigZagModalAnimation(
 
             Icon(
                 painter = painterResource(id = R.drawable.ic_cart_logo),
-                contentDescription = "Cart",
+                contentDescription = stringResource(R.string.cd_cart),
                 tint = Color.Unspecified,
                 modifier = Modifier
                     .graphicsLayer {

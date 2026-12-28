@@ -31,10 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.groupItemList.model.GroupItem
 import kotlin.text.plus
 
@@ -128,7 +130,7 @@ fun GroupItemListCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Edit Item",
+                        contentDescription = stringResource(R.string.action_edit_item),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -141,7 +143,7 @@ fun GroupItemListCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = "Delete Item",
+                        contentDescription = stringResource(R.string.action_delete_item),
                         tint = MaterialTheme.colorScheme.errorContainer
                     )
                 }
@@ -164,7 +166,7 @@ fun GroupItemListCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CurrencyRupee,
-                            contentDescription = "Price/Points",
+                            contentDescription = stringResource(R.string.cd_price_points),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -172,7 +174,7 @@ fun GroupItemListCard(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         Text(
-                            text = groupItem.priceDisplay ?: "No Price",
+                            text = groupItem.priceDisplay ?: stringResource(R.string.item_no_price),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -183,7 +185,7 @@ fun GroupItemListCard(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "Qty: ${groupItem.itemQuantity} ${groupItem.itemQuantityType}",
+                        text = stringResource(R.string.item_qty_format, groupItem.itemQuantity.toString(), groupItem.itemQuantityType.toString()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -196,7 +198,7 @@ fun GroupItemListCard(
                     contentColor = statusTextColor,
                 ) {
                     Text(
-                        text = if (groupItem.isBuy) "Purchased" else "Pending Purchase",
+                        text = stringResource(if (groupItem.isBuy) R.string.item_status_purchased else R.string.item_status_pending),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (groupItem.isBuy) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.background,
@@ -205,7 +207,7 @@ fun GroupItemListCard(
                 }
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(text = "Created By:- ${groupItem.createdBy}")
+            Text(text = stringResource(R.string.group_item_created_by, groupItem.createdBy))
         }
     }
 }

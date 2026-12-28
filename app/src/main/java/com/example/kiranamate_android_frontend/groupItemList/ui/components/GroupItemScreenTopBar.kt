@@ -26,9 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
 import com.example.kiranamate_android_frontend.ui.theme.ErrorRed
 
@@ -53,14 +55,14 @@ fun GroupItemScreenTopBar(groupName : String = "user" , onNavigationBack : () ->
                     )
                 )
                 Text(
-                    text  = "Manage your group grocery list",
+                    text  = stringResource(R.string.group_items_topbar_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
         },
         navigationIcon = {
             IconButton(onClick = onNavigationBack) {
-                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack , contentDescription = "Back Button")
+                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack , contentDescription = stringResource(R.string.cd_back_button))
             }
         }
     )

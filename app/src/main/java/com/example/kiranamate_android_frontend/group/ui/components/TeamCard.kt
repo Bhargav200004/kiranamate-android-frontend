@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.group.model.Group
 
 @Composable
@@ -75,7 +77,7 @@ fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = "Delete Button"
+                            contentDescription = stringResource(R.string.cd_delete_button)
                         )
                     }
                 }
@@ -94,7 +96,7 @@ fun TeamCard(group: Group, onGroupClick : (groupId : String , groupName : String
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Invite Code:- ${group.inviteCode}",
+                    text = stringResource(R.string.groups_invite_code_display, group.inviteCode),
                 )
             }
 

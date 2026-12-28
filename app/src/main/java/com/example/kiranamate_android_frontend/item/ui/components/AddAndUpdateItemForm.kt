@@ -42,11 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.item.viewmodel.ItemListUiState
 import com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel
 import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
@@ -71,7 +73,7 @@ fun AddAndUpdateItemForm(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (uiState.isAddMode) "Add Items" else "Edit Item",
+                text = stringResource(if (uiState.isAddMode) R.string.form_title_add else R.string.form_title_edit),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -84,7 +86,7 @@ fun AddAndUpdateItemForm(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
+                    contentDescription = stringResource(R.string.action_close),
                     tint = Color.DarkGray
                 )
             }
@@ -105,24 +107,24 @@ fun AddAndUpdateItemForm(
             Spacer(Modifier.height(16.dp))
         }
 
-        CleanFormLabel("Item")
+        CleanFormLabel(stringResource(R.string.form_label_item))
         CleanFormField(
             value = uiState.formName,
             onValueChange = { itemName ->
                 viewModel.onFormNameChange(name = itemName)
             } ,
-            placeholder = "Add name of item"
+            placeholder = stringResource(R.string.form_placeholder_item)
         )
 
         Spacer(Modifier.height(16.dp))
 
-        CleanFormLabel("Description") // Kept from your old code, styled to match new UI
+        CleanFormLabel(stringResource(R.string.form_label_description)) // Kept from your old code, styled to match new UI
         CleanFormField(
             value = uiState.formDescription,
             onValueChange = {itemDescription ->
                 viewModel.onFormDescriptionChange(description = itemDescription)
             },
-            placeholder = "Short note...",
+            placeholder = stringResource(R.string.form_placeholder_description),
             singleLine = false
         )
 
@@ -133,13 +135,13 @@ fun AddAndUpdateItemForm(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(modifier = Modifier.weight(0.5f)) {
-                CleanFormLabel("Quantity")
+                CleanFormLabel(stringResource(R.string.form_label_quantity))
                 CleanFormField(
                     value = uiState.formQuantity,
                     onValueChange = {itemQuality->
                         viewModel.onFormQuantityChange(quantity = itemQuality)
                     },
-                    placeholder = "0",
+                    placeholder = stringResource(R.string.form_placeholder_quantity),
                     keyboardType = KeyboardType.Number,
                 )
             }
@@ -149,7 +151,7 @@ fun AddAndUpdateItemForm(
                 var expanded by remember { mutableStateOf(false) }
                 var selectedOption by remember { mutableStateOf(options[options.size - 1]) }
 
-                CleanFormLabel("Unit")
+                CleanFormLabel(stringResource(R.string.form_label_unit))
 
                 Box {
                     // The visual field (matches your existing UI style perfectly)
@@ -159,7 +161,7 @@ fun AddAndUpdateItemForm(
                         trailingIcon = {
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = "Dropdown",
+                                contentDescription = stringResource(R.string.cd_dropdown),
                                 tint = Color.Gray,
                                 modifier = Modifier.rotate(if (expanded) 180f else 0f)
                             )
@@ -196,18 +198,18 @@ fun AddAndUpdateItemForm(
 
         Spacer(Modifier.height(16.dp))
 
-        CleanFormLabel("Amount (per item)")
+        CleanFormLabel(stringResource(R.string.form_label_amount))
         CleanFormField(
             value = uiState.formPrice,
             onValueChange = {itemPrice ->
                 viewModel.onFormPriceChange(price = itemPrice)
             },
-            placeholder = "0.00",
+            placeholder = stringResource(R.string.form_placeholder_amount),
             keyboardType = KeyboardType.Decimal,
             trailingIcon = {
                 Icon(
                     imageVector = Icons.Default.CurrencyRupee,
-                    contentDescription = "Rupee",
+                    contentDescription = stringResource(R.string.cd_rupee),
                     tint = MaterialTheme.colorScheme.surface
                 )
             }
@@ -236,7 +238,7 @@ fun AddAndUpdateItemForm(
                 CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
             } else {
                 Text(
-                    text = if (uiState.isAddMode) "Add Item" else "Update Item",
+                    text = stringResource(if (uiState.isAddMode) R.string.action_add_item else R.string.action_update_item),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -257,7 +259,7 @@ fun AddAndUpdateItemForm(
             )
         ) {
             Text(
-                text = "Cancel",
+                text = stringResource(R.string.action_cancel),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )

@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,7 +96,7 @@ fun KiranamateSplashScreen() {
         // Animated Cart Logo
         Icon(
             painter = painterResource(id = R.drawable.ic_cart_logo),
-            contentDescription = "Kiranamate Cart Logo",
+            contentDescription = stringResource(R.string.cd_kiranamate_cart_logo),
             tint = Color.Unspecified,
             modifier = Modifier
                 .offset(x = animatedMoveCart)
@@ -107,7 +108,7 @@ fun KiranamateSplashScreen() {
 
 @Composable
 private fun KiranamateTextLoader(modifier: Modifier, isStartAnimation: Boolean) {
-    val brandName = "Kiranamate"
+    val brandName = stringResource(R.string.brand_name)
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically

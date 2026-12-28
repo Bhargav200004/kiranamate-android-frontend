@@ -31,10 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.item.model.Item
 
 
@@ -128,7 +130,7 @@ fun ItemListCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
-                        contentDescription = "Edit Item",
+                        contentDescription = stringResource(R.string.action_edit_item),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -141,7 +143,7 @@ fun ItemListCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = "Delete Item",
+                        contentDescription = stringResource(R.string.action_delete_item),
                         tint = MaterialTheme.colorScheme.errorContainer
                     )
                 }
@@ -164,7 +166,7 @@ fun ItemListCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CurrencyRupee,
-                            contentDescription = "Price/Points",
+                            contentDescription = stringResource(R.string.cd_price_points),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -183,7 +185,7 @@ fun ItemListCard(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = "Qty: ${item.itemQuantity} ${item.itemQuantityType}",
+                        text = stringResource(R.string.item_qty_format, item.itemQuantity.toString(), item.itemQuantityType.toString()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -196,7 +198,7 @@ fun ItemListCard(
                     contentColor = statusTextColor,
                 ) {
                     Text(
-                        text = if (item.isBuy) "Purchased" else "Pending Purchase",
+                        text = stringResource(if (item.isBuy) R.string.item_status_purchased else R.string.item_status_pending),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (item.isBuy) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.background,

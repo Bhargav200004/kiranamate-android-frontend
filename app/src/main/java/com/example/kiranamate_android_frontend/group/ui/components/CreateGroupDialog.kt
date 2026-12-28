@@ -20,10 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.group.viewmodel.GroupListUiState
 import com.example.kiranamate_android_frontend.group.viewmodel.GroupListViewModel
 
@@ -46,7 +48,7 @@ fun CreateGroupDialog(
                         .padding(24.dp)
                 ) {
                     Text(
-                        text = "Create New Group",
+                        text = stringResource(R.string.groups_create_dialog_title),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -62,8 +64,8 @@ fun CreateGroupDialog(
                                 Text(text = groupUiState.errorText)
                             }
                         },
-                        label = { Text("Group Name") },
-                        placeholder = { Text("e.g. Roommates") },
+                        label = { Text(stringResource(R.string.groups_group_name_label)) },
+                        placeholder = { Text(stringResource(R.string.groups_group_name_placeholder)) },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -80,7 +82,7 @@ fun CreateGroupDialog(
                         TextButton(
                             onClick = { groupListViewModel.onShowCreateDialogClick(groupUiState.showCreateDialog) }
                         ) {
-                            Text("Cancel", color = Color.Gray, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.action_cancel), color = Color.Gray, fontWeight = FontWeight.Bold)
                         }
 
                         Button(
@@ -94,7 +96,7 @@ fun CreateGroupDialog(
                                 )
                             )
                         ) {
-                            Text("Create", color = Color.Black, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.action_create), color = Color.Black, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

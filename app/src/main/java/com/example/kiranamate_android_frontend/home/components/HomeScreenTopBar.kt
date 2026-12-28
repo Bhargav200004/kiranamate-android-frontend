@@ -29,12 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
 import com.example.kiranamate_android_frontend.ui.theme.ErrorRed
 import com.example.kiranamate_android_frontend.ui.theme.KiraOrange
@@ -57,15 +59,14 @@ fun HomeScreenTopBar(user : String = "user" , onLogout : () -> Unit) {
             )
             {
                 Text(
-                    text = "Hi, $user "
-                    ,
+                    text = stringResource(R.string.home_greeting, user),
                     style = MaterialTheme.typography.headlineLarge.copy(
                          fontWeight = FontWeight.Bold,
                         fontSize = 36.sp
                     )
                 )
                 Text(
-                    text  = "Manage your grocery list",
+                    text  = stringResource(R.string.home_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -73,7 +74,7 @@ fun HomeScreenTopBar(user : String = "user" , onLogout : () -> Unit) {
         actions = {
             Box(contentAlignment = Alignment.Center){
                 IconButton(onClick = { showMenu = true }) {
-                    Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = "logout")
+                    Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.cd_logout))
                 }
                 DropdownMenu(
                     expanded         = showMenu,
@@ -81,7 +82,7 @@ fun HomeScreenTopBar(user : String = "user" , onLogout : () -> Unit) {
                     modifier         = Modifier.background(DarkSurfaceVar)
                 ) {
                     DropdownMenuItem(
-                        text    = { Text("Sign Out", color = ErrorRed) },
+                        text    = { Text(stringResource(R.string.action_sign_out), color = ErrorRed) },
                         leadingIcon = {
                             Icon(Icons.Default.Person, contentDescription = null, tint = ErrorRed)
                         },

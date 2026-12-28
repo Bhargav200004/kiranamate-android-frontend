@@ -26,11 +26,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kiranamate_android_frontend.R
 import com.example.kiranamate_android_frontend.auth.viewmodel.AuthError
 import com.example.kiranamate_android_frontend.ui.theme.DarkBackground
 import com.example.kiranamate_android_frontend.ui.theme.DarkSurface
@@ -58,17 +59,17 @@ fun AuthErrorCard(
     val (emoji, title, subtitle) = when (error) {
         is AuthError.NetworkUnavailable -> Triple(
             "📡",
-            "No Internet Connection",
-            "Please check your Wi-Fi or mobile data and try again."
+            stringResource(R.string.auth_error_no_internet_title),
+            stringResource(R.string.auth_error_no_internet_subtitle)
         )
         is AuthError.ServerUnreachable -> Triple(
             "🔌",
-            "Server Unreachable",
-            "We couldn't connect to Kiranamate's servers. Please try again in a moment."
+            stringResource(R.string.auth_error_server_unreachable_title),
+            stringResource(R.string.auth_error_server_unreachable_subtitle)
         )
         is AuthError.Unknown -> Triple(
             "⚠️",
-            "Something Went Wrong",
+            stringResource(R.string.auth_error_unknown_title),
             error.message
         )
         is AuthError.Cancelled -> return // Cancelled is silent — render nothing
@@ -156,7 +157,7 @@ fun AuthErrorCard(
                     )
                 ) {
                     Text(
-                        text = "Try Again",
+                        text = stringResource(R.string.action_try_again),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.Bold
                         )
@@ -168,7 +169,7 @@ fun AuthErrorCard(
                 // ── Dismiss text button ───────────────────────────────────────
                 TextButton(onClick = onDismiss) {
                     Text(
-                        text = "Dismiss",
+                        text = stringResource(R.string.action_dismiss),
                         style = MaterialTheme.typography.bodyMedium,
                         color = OnDarkMedium
                     )
