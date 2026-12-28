@@ -1,24 +1,34 @@
 package com.example.kiranamate_android_frontend.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.kiranamate_android_frontend.auth.ui.AuthScreen
 import com.example.kiranamate_android_frontend.auth.ui.SplashScreen
+import com.example.kiranamate_android_frontend.auth.viewmodel.SplashState
 import com.example.kiranamate_android_frontend.auth.viewmodel.SplashViewModel
+import com.example.kiranamate_android_frontend.groupItemList.ui.GroupDetailsScreen
 import com.example.kiranamate_android_frontend.home.ui.HomeScreen
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Routes
-// ─────────────────────────────────────────────────────────────────────────────
 
 object Routes {
     const val SPLASH = "splash"
     const val AUTH   = "auth"
-    const val HOME   = "home"
-    // Add / Edit are now ModalBottomSheets inside HomeScreen — no nav routes needed
+    const val HOME   = "home/{userName}"
+    const val GROUP_DETAILS = "group_details/{groupId}/{groupName}"
+
+
+    fun createHomeRoute(userName: String) = "home/$userName"
+    fun createGroupDetailsRoute(groupId : String , groupName: String) = "group_details/$groupId/$groupName"
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -40,48 +50,93 @@ fun AppNavigation(
     splashViewModel: SplashViewModel,
     navController: NavHostController = rememberNavController()
 ) {
+
+    val state by splashViewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state) {
+        when (state) {
+            is SplashState.NavigateToHome -> {
+                val userName = (state as SplashState.NavigateToHome).userName
+                navController.navigate(Routes.createHomeRoute(userName = userName)) {
+                    popUpTo(Routes.SPLASH) { inclusive = true }
+                }
+            }
+            is SplashState.NavigateToAuth -> {
+                navController.navigate(Routes.AUTH) {
+                    popUpTo(Routes.SPLASH) { inclusive = true }
+                }
+            }
+            SplashState.Checking -> {
+
+            }
+        }
+    }
+
+
     NavHost(
         navController    = navController,
-        startDestination = Routes.SPLASH
+        startDestination = Routes.SPLASH,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None }
     ) {
 
-        // ── Splash ────────────────────────────────────────────────────────────
-        composable(Routes.SPLASH) {
-            SplashScreen(
-                viewModel = splashViewModel,
-                onNavigateToHome = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
-                },
-                onNavigateToAuth = {
-                    navController.navigate(Routes.AUTH) {
-                        popUpTo(Routes.SPLASH) { inclusive = true }
-                    }
-                }
-            )
+        composable(
+            Routes.SPLASH,
+        ) {
+            SplashScreen()
         }
 
-        // ── Auth ──────────────────────────────────────────────────────────────
-        composable(Routes.AUTH) {
+        composable(Routes.AUTH , enterTransition = { EnterTransition.None }) {
             AuthScreen(
-                onNavigateToHome = {
-                    navController.navigate(Routes.HOME) {
+                onNavigateToHome = {userName ->
+                    navController.navigate(Routes.createHomeRoute(userName = userName)) {
                         popUpTo(Routes.AUTH) { inclusive = true }
                     }
                 }
             )
         }
 
-        // ── Home ──────────────────────────────────────────────────────────────
-        composable(Routes.HOME) {
+        composable(
+            Routes.HOME,
+           arguments = listOf(
+                navArgument("userName") { type = NavType.StringType },
+            ),
+            enterTransition = { EnterTransition.None }
+        )
+        { backStackEntry ->
+            val userName = backStackEntry.arguments?.getString("userName") ?: "Guest"
             HomeScreen(
+                userName = userName,
                 onNavigateToAuth = {
                     navController.navigate(Routes.AUTH) {
                         popUpTo(0) { inclusive = true }
                     }
+                },
+                onNavigateToGroupDetails = { groupId, groupName ->
+                    navController.navigate(Routes.createGroupDetailsRoute(groupId = groupId , groupName = groupName)
+                    )
                 }
             )
         }
+
+        composable(
+            route = Routes.GROUP_DETAILS,
+            arguments = listOf(
+                navArgument("groupId") { type = NavType.StringType },
+                navArgument("groupName") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val groupName = backStackEntry.arguments?.getString("groupName") ?: "Group List"
+
+            GroupDetailsScreen(
+                groupName = groupName,
+                onNavigateBack = { navController.popBackStack() }
+            )
+
+        }
+
+
     }
 }
+
+

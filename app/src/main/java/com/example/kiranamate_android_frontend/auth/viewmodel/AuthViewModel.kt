@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.kiranamate_android_frontend.auth.model.AuthResponse
 import com.example.kiranamate_android_frontend.auth.repository.AuthRepository
+import com.example.kiranamate_android_frontend.util.getFmcToken
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,10 +45,12 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = AuthState.Loading
 
-            repository.verifyGoogleToken(googleToken)
+            val fmcId = getFmcToken()
+
+            repository.verifyGoogleToken(googleToken , fmcId)
                 .onSuccess { authResponse: AuthResponse ->
                     repository.saveJwt(authResponse.accessToken)
-                    _state.value = AuthState.Success(isNewUser = authResponse.isNewUser)
+                    _state.value = AuthState.Success(isNewUser = authResponse.isNewUser , userName = authResponse.userName)
                 }
                 .onFailure { throwable ->
                     _state.value = AuthState.Error(error = throwable.toAuthError())

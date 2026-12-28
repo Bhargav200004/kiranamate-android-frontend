@@ -15,6 +15,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -54,6 +55,11 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.animation.core)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.ui.unit)
     // Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
@@ -69,6 +75,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.material3)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
@@ -76,6 +83,7 @@ dependencies {
     // Credential Manager (Google Sign-In)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.androidx.ui.graphics)
     implementation(libs.googleid)
 
     // DataStore (replaces EncryptedSharedPreferences)
@@ -95,9 +103,23 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
 
-    implementation("androidx.compose.ui:ui-text-google-fonts:1.12.0") 
+    implementation(libs.androidx.compose.ui.text.google.fonts)
 
+    implementation(libs.lottie.compose)
 
+    implementation(platform(libs.firebase.bom)) // Or the latest version
+
+    // 2. Add the dependency for Firebase Cloud Messaging
+    // When using the BoM, you don't specify versions in Firebase library dependencies
+    implementation(libs.firebase.messaging)
+
+    implementation(libs.firebase.installations)
+
+    // 3. You need the kotlinx-coroutines-play-services dependency
+    // to use the .await() function on Firebase Tasks
+    implementation(libs.kotlinx.coroutines.play.services)
+
+    implementation(libs.firebase.analytics)
 
     // Testing
     testImplementation(libs.junit)

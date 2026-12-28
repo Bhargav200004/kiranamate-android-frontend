@@ -2,6 +2,7 @@ package com.example.kiranamate_android_frontend.item.repository
 
 import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
 import com.example.kiranamate_android_frontend.item.data.remote.dto.CreateItemRequest
+import com.example.kiranamate_android_frontend.item.data.remote.dto.QuantityTypeEnum
 import com.example.kiranamate_android_frontend.item.data.remote.dto.UpdateItemRequest
 import com.example.kiranamate_android_frontend.item.model.Item
 import com.example.kiranamate_android_frontend.item.model.toDomain
@@ -15,16 +16,20 @@ class ItemRepositoryImpl @Inject constructor(
     private val api: ItemApi
 ) : ItemRepository {
 
-    override suspend fun getItems(): Result<List<Item>> =
+    override suspend fun getItems(limit : Int, offset: Int): Result<Pair<List<Item> , Boolean>> =
         withContext(Dispatchers.IO) {
-            runCatching { api.getItems().items.map { it.toDomain() } }
+            runCatching {
+                val apiResponse = api.getItems(limit = limit , offset = offset)
+                Pair(apiResponse.items.map { it.toDomain() } , apiResponse.hasMore)
+            }
         }
 
     override suspend fun createItem(
         name: String,
         description: String?,
         price: Double,
-        quantity: Int
+        quantity: Double,
+        itemQuantityType : QuantityTypeEnum
     ): Result<Item> = withContext(Dispatchers.IO) {
         runCatching {
             api.createItem(
@@ -32,7 +37,8 @@ class ItemRepositoryImpl @Inject constructor(
                     itemName        = name,
                     itemDescription = description,
                     itemPrice       = price,
-                    itemQuantity    = quantity
+                    itemQuantity    = quantity,
+                    itemQuantityType = itemQuantityType
                 )
             ).item.toDomain()
         }
@@ -48,7 +54,8 @@ class ItemRepositoryImpl @Inject constructor(
         name: String?,
         description: String?,
         price: Double?,
-        quantity: Int?
+        quantity: Double?,
+        itemQuantityType : QuantityTypeEnum?
     ): Result<Pair<Item, Item>> = withContext(Dispatchers.IO) {
         runCatching {
             val response = api.updateItem(
@@ -57,7 +64,8 @@ class ItemRepositoryImpl @Inject constructor(
                     itemName        = name,
                     itemDescription = description,
                     itemPrice       = price,
-                    itemQuantity    = quantity
+                    itemQuantity    = quantity,
+                    itemQuantityType = itemQuantityType
                 )
             )
             Pair(response.previousItem.toDomain(), response.updatedItem.toDomain())

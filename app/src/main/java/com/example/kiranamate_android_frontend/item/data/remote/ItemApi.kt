@@ -16,11 +16,12 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ItemApi {
 
     @GET("v1/items")
-    suspend fun getItems(): ItemListResponse
+    suspend fun getItems(@Query("limit") limit : Int, @Query("offset") offset : Int): ItemListResponse
 
     @POST("v1/items")
     suspend fun createItem(@Body request: CreateItemRequest): CreateItemResponse
@@ -34,7 +35,6 @@ interface ItemApi {
         @Body request: UpdateItemRequest
     ): UpdateItemResponse
 
-    /** Toggle the "to buy" flag — separate endpoint from the main PUT. */
     @PATCH("v1/items/{item_id}/is-buy")
     suspend fun updateIsBuy(
         @Path("item_id") itemId: String,

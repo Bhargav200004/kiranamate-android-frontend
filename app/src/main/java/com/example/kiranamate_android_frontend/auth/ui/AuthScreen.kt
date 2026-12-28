@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -69,10 +68,12 @@ import com.example.kiranamate_android_frontend.auth.ui.components.AuthErrorCard
 import com.example.kiranamate_android_frontend.auth.viewmodel.AuthState
 import com.example.kiranamate_android_frontend.auth.viewmodel.AuthViewModel
 import com.example.kiranamate_android_frontend.ui.theme.DarkBackground
+import com.example.kiranamate_android_frontend.ui.theme.DarkSurfaceVar
 import com.example.kiranamate_android_frontend.ui.theme.DividerColor
 import com.example.kiranamate_android_frontend.ui.theme.GoogleButtonBg
 import com.example.kiranamate_android_frontend.ui.theme.GoogleButtonText
 import com.example.kiranamate_android_frontend.ui.theme.KiraGreen
+import com.example.kiranamate_android_frontend.ui.theme.KiraGreenContainer
 import com.example.kiranamate_android_frontend.ui.theme.KiraOrange
 import com.example.kiranamate_android_frontend.ui.theme.OnDarkMedium
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -87,8 +88,7 @@ private const val TAG = "AuthScreen"
 
 @Composable
 fun AuthScreen(
-    onNavigateToHome: () -> Unit,
-    // hiltViewModel() replaces viewModel() — Hilt provides AuthRepository automatically
+    onNavigateToHome: (userName: String) -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,18 +131,19 @@ fun AuthScreen(
     // ── Success dialog ────────────────────────────────────────────────────────
     if (state is AuthState.Success) {
         val isNew = (state as AuthState.Success).isNewUser
+        val userName = (state as AuthState.Success).userName
         WelcomeDialog(
             isNewUser = isNew,
             onDismiss = {
                 viewModel.clearSuccess()
-                onNavigateToHome()
+                onNavigateToHome(userName)
             }
         )
     }
 
     // ── Main Scaffold (no SnackbarHost — errors handled via ErrorCard overlay) ─
     Scaffold(
-        containerColor = DarkBackground,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             // Background content
@@ -187,14 +188,7 @@ fun AuthContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0D1F12),  // very dark green tint at top
-                        DarkBackground      // pure black at bottom
-                    )
-                )
-            ),
+            .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -220,20 +214,19 @@ fun AuthContent(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(108.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF0D3D22)),
+                        .size(264.dp),
+//                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_logo_placeholder),
+                        painter = painterResource(R.drawable.kiranamate_logo_800),
                         contentDescription = "Kiranamate logo",
-                        modifier = Modifier.size(68.dp)
+                        modifier = Modifier.fillMaxSize(1f)
                     )
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(8.dp))
 
             // ── App Name ─────────────────────────────────────────────────────
             AnimatedVisibility(
@@ -415,7 +408,7 @@ private fun WelcomeDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1A1A1A),
+        containerColor = DarkSurfaceVar,
         titleContentColor = KiraGreen,
         textContentColor = OnDarkMedium,
         title = {

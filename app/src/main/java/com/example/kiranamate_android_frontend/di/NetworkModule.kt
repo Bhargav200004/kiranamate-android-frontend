@@ -1,6 +1,9 @@
 package com.example.kiranamate_android_frontend.di
 
 import com.example.kiranamate_android_frontend.auth.data.remote.KiranaAuthApi
+import com.example.kiranamate_android_frontend.group.data.GroupApi
+import com.example.kiranamate_android_frontend.groupItemList.data.remote.GroupItemApi
+import com.example.kiranamate_android_frontend.groupItemList.data.remote.dto.GroupItemDto
 import com.example.kiranamate_android_frontend.item.data.remote.ItemApi
 import dagger.Module
 import dagger.Provides
@@ -13,7 +16,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 /** Base URL for the Kiranamate backend. Change this to your production URL before release. */
-private const val BASE_URL = "http://10.0.2.2:8000/"
+private const val BASE_URL = "http://192.168.0.170:8000/" //"https://stage.bhargav200004.me/" // "http://192.168.0.170:8000/"  // "http://10.0.2.2:8000/" //
+//"https://stage.bhargav200004.me/"
+
 
 /**
  * Hilt module that provides all network-layer singletons:
@@ -57,4 +62,14 @@ object NetworkModule {
     @Singleton
     fun provideItemApi(retrofit: Retrofit): ItemApi =
         retrofit.create(ItemApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGroupApi(retrofit: Retrofit) : GroupApi =
+        retrofit.create(GroupApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideGroupItemApi(retrofit: Retrofit) : GroupItemApi =
+        retrofit.create(GroupItemApi::class.java)
 }

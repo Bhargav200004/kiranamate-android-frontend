@@ -37,7 +37,7 @@ sealed class AuthState {
      * Backend confirmed the token. JWT has been stored in DataStore.
      * @param isNewUser True → show "Welcome" dialog. False → show "Welcome Back" dialog.
      */
-    data class Success(val isNewUser: Boolean) : AuthState()
+    data class Success(val isNewUser: Boolean , val userName: String) : AuthState()
 
     /**
      * Something went wrong. Use [error] to decide which UI to show.

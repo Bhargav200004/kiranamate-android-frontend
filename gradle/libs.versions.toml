@@ -1,25 +1,36 @@
 [versions]
-agp = "9.3.1"
-coreKtx = "1.19.0"
+agp = "9.4.0"
+coreKtx = "1.19.1"
+firebaseBom = "35.0.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
+kotlinxCoroutinesPlayServices = "1.7.3"
 lifecycleRuntimeKtx = "2.11.0"
-lifecycleViewmodelCompose = "2.9.1"
+lifecycleViewmodelCompose = "2.11.0"
 activityCompose = "1.13.0"
-kotlin = "2.2.10"
+kotlin = "2.4.21"
 ksp = "2.2.10-2.0.2"
-composeBom = "2026.02.01"
-navigationCompose = "2.9.0"
+composeBom = "2026.09.00"
+lottieCompose = "6.7.1"
+navigationCompose = "2.10.2"
 credentials = "1.6.0"
-googleid = "1.2.0"
-coroutines = "1.10.2"
-retrofit = "2.11.0"
-okhttp = "4.12.0"
-hilt = "2.56.2"
-hiltNavigationCompose = "1.2.0"
-datastore = "1.1.2"
-core-splashscreen = "1.0.1"
+googleid = "1.2.1"
+coroutines = "1.11.0"
+retrofit = "3.0.0"
+okhttp = "5.5.0"
+hilt = "2.60.1"
+hiltNavigationCompose = "1.4.0"
+datastore = "1.2.1"
+core-splashscreen = "1.2.0"
+material3 = "1.4.0"
+foundation = "1.12.1"
+animationCore = "1.12.1"
+foundationLayout = "1.12.1"
+uiTextGoogleFonts = "1.12.1"
+uiUnit = "1.12.1"
+animation = "1.12.1"
+uiGraphics = "1.12.1"
 
 [libraries]
 # Core
@@ -46,6 +57,10 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 # Credential Manager (Google Sign-In)
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-installations = { module = "com.google.firebase:firebase-installations" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 
 # DataStore
@@ -58,6 +73,8 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 
 # Network (Retrofit + OkHttp)
+
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
 okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
@@ -67,10 +84,24 @@ hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
+# Extra Text
+androidx-compose-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
+
+#lotte Animation
+lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
+
+
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
+androidx-compose-animation-core = { group = "androidx.compose.animation", name = "animation-core", version.ref = "animationCore" }
+androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
+androidx-compose-ui-unit = { group = "androidx.compose.ui", name = "ui-unit", version.ref = "uiUnit" }
+androidx-compose-animation = { group = "androidx.compose.animation", name = "animation", version.ref = "animation" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics", version.ref = "uiGraphics" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -25,9 +25,9 @@ data class HomeAuthState(
 /**
  * Handles auth-scoped operations on the Home screen:
  *  - Explicit logout (user taps Sign Out)
- *  - Forced logout when [ItemListViewModel] signals a 401 session-expired
+ *  - Forced logout when [com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel] signals a 401 session-expired
  *
- * Item operations (list, search, delete) live in [ItemListViewModel].
+ * Item operations (list, search, delete) live in [com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel].
  * This mirrors the pattern in the auth module where [AuthViewModel] and
  * [SplashViewModel] each own a single auth concern.
  */
@@ -47,7 +47,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Called when a 401 is detected in [ItemListViewModel] — clears the stale JWT. */
+    /** Called when a 401 is detected in [com.example.kiranamate_android_frontend.item.viewmodel.ItemListViewModel] — clears the stale JWT. */
     fun handleSessionExpired() {
         viewModelScope.launch {
             authRepository.clearJwt()
