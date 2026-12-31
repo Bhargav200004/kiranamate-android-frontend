@@ -1,0 +1,57 @@
+package com.kiranamate.app.groupItemList.data.remote
+
+import com.kiranamate.app.auth.data.remote.dto.PoolNotificationResponse
+import com.kiranamate.app.groupItemList.data.remote.dto.CreateGroupItemRequest
+import com.kiranamate.app.groupItemList.data.remote.dto.CreateGroupItemResponse
+import com.kiranamate.app.groupItemList.data.remote.dto.DeleteGroupItemResponse
+import com.kiranamate.app.groupItemList.data.remote.dto.GroupItemListResponse
+import com.kiranamate.app.groupItemList.data.remote.dto.IsBuyGroupRequest
+import com.kiranamate.app.groupItemList.data.remote.dto.IsBuyGroupResponse
+import com.kiranamate.app.groupItemList.data.remote.dto.UpdateGroupItemRequest
+import com.kiranamate.app.groupItemList.data.remote.dto.UpdateGroupItemResponse
+import com.kiranamate.app.item.data.remote.dto.GetItemResponse
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface GroupItemApi {
+
+    @GET("v1/user_pool/items/{pool_id}")
+    suspend fun getGroupItems(@Path("pool_id") groupId : String , @Query("limit") limit : Int, @Query("offset") offset : Int): GroupItemListResponse
+
+    @POST("v1/user_pool/add/item/{pool_id}")
+    suspend fun createGroupItem(@Path("pool_id") groupId : String, @Body createGroupItemRequest: CreateGroupItemRequest): CreateGroupItemResponse
+
+    @GET("v1/items/{item_id}")
+    suspend fun getItem(@Path("item_id") itemId: String): GetItemResponse
+
+    @PUT("v1/user_pool/item/{pool_id}/{item_id}")
+    suspend fun updateGroupItem(
+        @Path("pool_id") groupId : String,
+        @Path("item_id") groupItemId : String,
+        @Body updateGroupItemRequest : UpdateGroupItemRequest
+    ): UpdateGroupItemResponse
+
+    @PATCH("v1/user_pool/item/{pool_id}/is-buy")
+    suspend fun updateGroupIsBuy(
+        @Path("pool_id") groupId: String,
+        @Body isBuyGroupRequest: IsBuyGroupRequest
+    ): IsBuyGroupResponse
+
+    @DELETE("v1/user_pool/item/{pool_id}/{item_id}")
+    suspend fun deleteGroupItem(
+        @Path("pool_id") groupId: String ,
+        @Path("item_id") groupItemId : String,
+    ): DeleteGroupItemResponse
+
+
+    @POST("v1/user_pool/notification/{pool_id}")
+    suspend fun sendItemGroupNotification(
+        @Path("pool_id") groupId : String
+    ) : PoolNotificationResponse
+}
