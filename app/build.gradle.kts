@@ -8,7 +8,8 @@ val localProperties = Properties().apply{
     }
 }
 
-val clientId = localProperties.getProperty("CLIENT_ID") ?: ""
+val debugClientId = localProperties.getProperty("DEBUG_CLIENT_ID") ?: ""
+val releaseClientId = localProperties.getProperty("RELEASE_CLIENT_ID") ?: ""
 
 plugins {
     alias(libs.plugins.android.application)
@@ -19,29 +20,51 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kiranamate_android_frontend"
+    namespace = "com.kiranamate.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.kiranamate_android_frontend"
+        applicationId = "com.kiranamate.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-        // Replace with your actual Web Client ID from Google Cloud Console / Firebase
-        buildConfigField("String", "CLIENT_ID", "\"$clientId\"")
+    signingConfigs {
+        create("release"){
+            val keystorePath = localProperties.getProperty("KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = localProperties.getProperty("KEYSTORE_PASSWORD")
+                keyAlias = localProperties.getProperty("KEY_ALIAS")
+                keyPassword = localProperties.getProperty("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            resValue("string", "app_name", "KiranaMate Debug")
+            buildConfigField("String", "CLIENT_ID", "\"$debugClientId\"")
+            buildConfigField("String", "BASE_URL", "\"https://stage.bhargav200004.me/\"")
+        }
         release {
-            optimization {
-                enable = false
-            }
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            buildConfigField("String", "CLIENT_ID", "\"$releaseClientId\"")
+            buildConfigField("String", "BASE_URL", "\"https://api.kiranamate.app/\"")
         }
     }
     compileOptions {
@@ -51,6 +74,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 

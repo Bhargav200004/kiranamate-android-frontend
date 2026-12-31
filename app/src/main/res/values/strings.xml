@@ -1,7 +1,7 @@
 <resources>
     <!-- App & Common -->
-    <string name="app_name">Kiranamate_android_frontend</string>
-    <string name="brand_name">Kiranamate</string>
+    <string name="app_name">KiranaMate</string>
+    <string name="brand_name">KiranaMate</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Retry</string>
     <string name="action_try_again">Try Again</string>
