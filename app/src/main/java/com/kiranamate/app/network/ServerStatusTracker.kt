@@ -1,5 +1,10 @@
 package com.kiranamate.app.network
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,17 +19,24 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * Tracks whether the backend server is reachable across the entire app.
+ * Tracks both device network connectivity and backend server reachability
+ * across the entire app.
  *
- * Updated automatically by [ServerStatusInterceptor] on every outgoing
- * Retrofit/OkHttp call without altering any existing request or response
- * behaviour. Also provides [checkServerAvailability] for manual/periodic
- * recovery checks.
+ * - Network connectivity is monitored live via [ConnectivityManager].
+ * - Server reachability is updated automatically by [ServerStatusInterceptor]
+ *   on every outgoing Retrofit/OkHttp call, and via [checkServerAvailability].
  */
 @Singleton
 class ServerStatusTracker @Inject constructor(
+    @ApplicationContext context: Context,
     @Named("baseUrl") private val baseUrl: String
 ) {
+    private val connectivityManager =
+        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    private val _isNetworkOffline = MutableStateFlow(!isNetworkConnected())
+    val isNetworkOffline: StateFlow<Boolean> = _isNetworkOffline.asStateFlow()
+
     private val _isServerOffline = MutableStateFlow(false)
     val isServerOffline: StateFlow<Boolean> = _isServerOffline.asStateFlow()
 
@@ -39,6 +51,49 @@ class ServerStatusTracker @Inject constructor(
             .build()
     }
 
+    init {
+        runCatching {
+            connectivityManager.registerDefaultNetworkCallback(
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) {
+                        _isNetworkOffline.value = false
+                    }
+
+                    override fun onCapabilitiesChanged(
+                        network: Network,
+                        networkCapabilities: NetworkCapabilities
+                    ) {
+                        val hasInternet =
+                            networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        _isNetworkOffline.value = !hasInternet
+                    }
+
+                    override fun onLost(network: Network) {
+                        _isNetworkOffline.value = !isNetworkConnected()
+                    }
+
+                    override fun onUnavailable() {
+                        _isNetworkOffline.value = true
+                    }
+                }
+            )
+        }
+    }
+
+    fun isNetworkConnected(): Boolean {
+        val activeNetwork = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    fun markNetworkOffline() {
+        _isNetworkOffline.value = true
+    }
+
+    fun markNetworkOnline() {
+        _isNetworkOffline.value = false
+    }
+
     fun markServerOffline() {
         _isServerOffline.value = true
     }
@@ -48,11 +103,16 @@ class ServerStatusTracker @Inject constructor(
     }
 
     /**
-     * Probes [baseUrl] with a lightweight HEAD request to determine whether the
-     * server is back online. Any HTTP response other than 502/503/504 proves
-     * the server process is running and reachable.
+     * Checks device network first, then probes [baseUrl] with a lightweight HEAD
+     * request to determine whether the server is back online.
      */
     suspend fun checkServerAvailability(): Boolean {
+        if (!isNetworkConnected()) {
+            markNetworkOffline()
+            return false
+        }
+        markNetworkOnline()
+
         if (_isChecking.value) return !_isServerOffline.value
         _isChecking.value = true
         return try {
@@ -73,7 +133,11 @@ class ServerStatusTracker @Inject constructor(
                 }
             }
         } catch (_: IOException) {
-            markServerOffline()
+            if (!isNetworkConnected()) {
+                markNetworkOffline()
+            } else {
+                markServerOffline()
+            }
             false
         } finally {
             _isChecking.value = false
@@ -84,4 +148,3 @@ class ServerStatusTracker @Inject constructor(
         val SERVER_UNAVAILABLE_CODES = setOf(502, 503, 504)
     }
 }
-

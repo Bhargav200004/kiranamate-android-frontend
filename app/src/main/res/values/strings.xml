@@ -66,6 +66,9 @@
     <string name="welcome_cta_returning">Continue to Home</string>
 
     <!-- Server Offline Overlay -->
+    <string name="network_offline_title">No Internet Connection</string>
+    <string name="network_offline_subtitle">We need a network connection to continue. Please turn on Wi-Fi or mobile data and try again.</string>
+    <string name="cd_network_offline">No internet connection</string>
     <string name="server_offline_title">Server Unavailable</string>
     <string name="server_offline_subtitle_retrying">Current server is not available. We will be online soon. Reconnecting automatically (%1$d/%2$d)…</string>
     <string name="server_offline_subtitle_exhausted">Current server is not available right now. We will be online soon — please try again shortly.</string>
