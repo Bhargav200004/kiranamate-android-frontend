@@ -47,7 +47,7 @@ data class GroupItem(
             val calNow = Calendar.getInstance()
             val calDate = Calendar.getInstance().also { it.time = date }
 
-            // Normalize both calendars to midnight to safely calculate day differences
+            // Normalize both calendars too midnight to safely calculate day differences
             calNow.set(Calendar.HOUR_OF_DAY, 0)
             calNow.set(Calendar.MINUTE, 0)
             calNow.set(Calendar.SECOND, 0)

@@ -12,8 +12,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Passive OkHttp interceptor that observes every API call to detect when the
- * backend server is not running or has shut down.
+ * Passive OkHttp interceptor that observes every API call to distinguish
+ * between device network loss and backend server unavailability.
  *
  * It never swallows exceptions or alters responses, preserving all existing
  * repository and ViewModel behaviour.
@@ -26,6 +26,7 @@ class ServerStatusInterceptor @Inject constructor(
     override fun intercept(chain: Interceptor.Chain): Response {
         return try {
             val response = chain.proceed(chain.request())
+            serverStatusTracker.markNetworkOnline()
             if (response.code in ServerStatusTracker.SERVER_UNAVAILABLE_CODES) {
                 serverStatusTracker.markServerOffline()
             } else {
@@ -33,14 +34,19 @@ class ServerStatusInterceptor @Inject constructor(
             }
             response
         } catch (e: IOException) {
-            if (e.isServerUnavailable()) {
-                serverStatusTracker.markServerOffline()
+            if (e.isConnectionFailure()) {
+                if (!serverStatusTracker.isNetworkConnected()) {
+                    serverStatusTracker.markNetworkOffline()
+                } else {
+                    serverStatusTracker.markNetworkOnline()
+                    serverStatusTracker.markServerOffline()
+                }
             }
             throw e
         }
     }
 
-    private fun Throwable.isServerUnavailable(): Boolean {
+    private fun Throwable.isConnectionFailure(): Boolean {
         var current: Throwable? = this
         while (current != null) {
             when (current) {
@@ -55,4 +61,3 @@ class ServerStatusInterceptor @Inject constructor(
         return false
     }
 }
-

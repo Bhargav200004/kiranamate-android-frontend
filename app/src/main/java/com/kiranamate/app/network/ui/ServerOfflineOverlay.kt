@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +46,7 @@ import com.kiranamate.app.ui.theme.DarkBackground
 import com.kiranamate.app.ui.theme.DarkSurface
 import com.kiranamate.app.ui.theme.ErrorRed
 import com.kiranamate.app.ui.theme.KiraGreen
+import com.kiranamate.app.ui.theme.KiraOrange
 import com.kiranamate.app.ui.theme.OnDarkHigh
 import com.kiranamate.app.ui.theme.OnDarkMedium
 import kotlinx.coroutines.delay
@@ -53,24 +55,26 @@ private const val AUTO_RETRY_INTERVAL_MS = 5_000L
 private const val MAX_AUTO_RETRIES = 10
 
 /**
- * Full-screen overlay displayed automatically whenever the backend server is
- * offline, not running, or has shut down.
- *
- * Automatically polls [onRetry] up to [MAX_AUTO_RETRIES] times (every
- * [AUTO_RETRY_INTERVAL_MS] ms) while visible, then stops and informs the user
- * that the server will be online soon while keeping the manual retry button.
+ * Full-screen overlay with two prioritized states:
+ * 1. [isNetworkOffline] -> "No Internet Connection" (shown first whenever device
+ *    Wi-Fi/mobile data is off; dismisses automatically when network returns).
+ * 2. [isServerOffline]  -> "Server Unavailable" (shown when device has network
+ *    but backend is unreachable; auto-retries up to [MAX_AUTO_RETRIES] times).
  */
 @Composable
 fun ServerOfflineOverlay(
-    isVisible: Boolean,
+    isNetworkOffline: Boolean,
+    isServerOffline: Boolean,
     isChecking: Boolean,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isVisible = isNetworkOffline || isServerOffline
+    val shouldAutoRetryServer = !isNetworkOffline && isServerOffline
     var autoRetryCount by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(isVisible) {
-        if (!isVisible) {
+    LaunchedEffect(shouldAutoRetryServer) {
+        if (!shouldAutoRetryServer) {
             autoRetryCount = 0
             return@LaunchedEffect
         }
@@ -88,6 +92,24 @@ fun ServerOfflineOverlay(
         exit = fadeOut(tween(200)) + scaleOut(tween(200)),
         modifier = modifier
     ) {
+        val icon = if (isNetworkOffline) Icons.Outlined.WifiOff else Icons.Outlined.CloudOff
+        val iconTint = if (isNetworkOffline) KiraOrange else ErrorRed
+        val iconDesc = stringResource(
+            if (isNetworkOffline) R.string.cd_network_offline else R.string.cd_server_offline
+        )
+        val title = stringResource(
+            if (isNetworkOffline) R.string.network_offline_title else R.string.server_offline_title
+        )
+        val subtitle = when {
+            isNetworkOffline -> stringResource(R.string.network_offline_subtitle)
+            autoRetryCount >= MAX_AUTO_RETRIES -> stringResource(R.string.server_offline_subtitle_exhausted)
+            else -> stringResource(
+                R.string.server_offline_subtitle_retrying,
+                autoRetryCount,
+                MAX_AUTO_RETRIES
+            )
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,15 +137,15 @@ fun ServerOfflineOverlay(
                     modifier = Modifier
                         .size(80.dp)
                         .background(
-                            color = ErrorRed.copy(alpha = 0.15f),
+                            color = iconTint.copy(alpha = 0.15f),
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CloudOff,
-                        contentDescription = stringResource(R.string.cd_server_offline),
-                        tint = ErrorRed,
+                        imageVector = icon,
+                        contentDescription = iconDesc,
+                        tint = iconTint,
                         modifier = Modifier.size(38.dp)
                     )
                 }
@@ -131,7 +153,7 @@ fun ServerOfflineOverlay(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = stringResource(R.string.server_offline_title),
+                    text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = OnDarkHigh
@@ -140,16 +162,6 @@ fun ServerOfflineOverlay(
                 )
 
                 Spacer(Modifier.height(10.dp))
-
-                val subtitle = if (autoRetryCount >= MAX_AUTO_RETRIES) {
-                    stringResource(R.string.server_offline_subtitle_exhausted)
-                } else {
-                    stringResource(
-                        R.string.server_offline_subtitle_retrying,
-                        autoRetryCount,
-                        MAX_AUTO_RETRIES
-                    )
-                }
 
                 Text(
                     text = subtitle,
@@ -193,4 +205,3 @@ fun ServerOfflineOverlay(
         }
     }
 }
-

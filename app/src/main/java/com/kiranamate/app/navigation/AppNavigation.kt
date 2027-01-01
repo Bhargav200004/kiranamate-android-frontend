@@ -59,6 +59,7 @@ fun AppNavigation(
 ) {
 
     val state by splashViewModel.state.collectAsStateWithLifecycle()
+    val isNetworkOffline by serverStatusViewModel.isNetworkOffline.collectAsStateWithLifecycle()
     val isServerOffline by serverStatusViewModel.isServerOffline.collectAsStateWithLifecycle()
     val isCheckingServer by serverStatusViewModel.isChecking.collectAsStateWithLifecycle()
 
@@ -117,7 +118,7 @@ fun AppNavigation(
                 val userName = backStackEntry.arguments?.getString("userName") ?: "Guest"
                 HomeScreen(
                     userName = userName,
-                    isServerOffline = isServerOffline,
+                    isServerOffline = isNetworkOffline || isServerOffline,
                     onNavigateToAuth = {
                         navController.navigate(Routes.AUTH) {
                             popUpTo(0) { inclusive = true }
@@ -150,7 +151,8 @@ fun AppNavigation(
         }
 
         ServerOfflineOverlay(
-            isVisible = isServerOffline,
+            isNetworkOffline = isNetworkOffline,
+            isServerOffline = isServerOffline,
             isChecking = isCheckingServer,
             onRetry = serverStatusViewModel::retryConnection
         )
